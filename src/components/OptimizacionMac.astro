@@ -1,0 +1,80 @@
+---
+/* Tratamiento visual propio: pares consulta/respuesta en vez de texto+ícono.
+   El formato deriva de la idea 4 del texto de marca ("te asesoramos para que puedas
+   sacarle el máximo provecho"): asesorar es responder preguntas. */
+const consultas = [
+  {
+    pregunta: '¿Mi Mac está lenta o está vieja?',
+    respuesta:
+      'No son lo mismo, y la diferencia te ahorra plata. Medimos en qué estado real está el equipo antes de recomendarte cualquier gasto. Muchas veces lo que parece un reemplazo inevitable se resuelve con una mejora puntual.',
+  },
+  {
+    pregunta: '¿Vale la pena invertirle a este equipo?',
+    respuesta:
+      'Te lo decimos de frente, incluso cuando la respuesta es que no. Preferimos que confíes en el diagnóstico antes que sumar un trabajo que no te sirve.',
+  },
+  {
+    pregunta: '¿Le estoy sacando todo el provecho?',
+    respuesta:
+      'Si tu Mac es tu herramienta de trabajo, la configuración importa tanto como el hardware. Te asesoramos sobre cómo aprovecharla mejor según lo que hacés con ella.',
+  },
+];
+---
+
+<section class="mac theme-light" id="mac">
+  <div class="container">
+    <div class="par">
+      <div class="intro reveal">
+        <h2>Primero, el diagnóstico.</h2>
+        <p>
+          También podemos ayudarte a mejorar el rendimiento de tu Mac. Empieza por una
+          conversación honesta, no por un presupuesto.
+        </p>
+      </div>
+
+      <dl class="consultas">
+        {consultas.map((c) => (
+          <div class="item reveal">
+            <dt>{c.pregunta}</dt>
+            <dd>{c.respuesta}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mac { padding-block: var(--space-section); }
+
+  .par { display: grid; gap: var(--space-2xl); }
+
+  h2 { color: var(--text-primary); max-width: 16ch; }
+  .intro p {
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead);
+    color: var(--text-secondary);
+    max-width: 34ch;
+  }
+
+  .consultas { margin: 0; display: grid; gap: var(--space-xl); }
+  .item { display: grid; gap: var(--space-xs); }
+
+  dt {
+    font-size: var(--type-h3);
+    font-weight: 600;
+    letter-spacing: var(--tracking);
+    color: var(--text-primary);
+  }
+  dd {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: 56ch;
+  }
+
+  @media (min-width: 1069px) {
+    /* Invertido respecto de la sección de placas: texto a la izquierda */
+    .par { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); }
+    .intro { position: sticky; top: 96px; align-self: start; }
+  }
+</style>

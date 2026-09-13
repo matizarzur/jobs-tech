@@ -1,0 +1,80 @@
+---
+/**
+ * Capa visual del hero. Trae el SVG estático (nivel 2) en el HTML y un canvas vacío
+ * que el módulo de WebGPU (nivel 1) revela solo si logra dibujar.
+ */
+import { buildBoard } from '../scripts/board-svg';
+
+const board = buildBoard();
+---
+
+<div class="campo" aria-hidden="true">
+  <svg
+    class="campo-svg"
+    viewBox={`0 0 ${board.width} ${board.height}`}
+    preserveAspectRatio="xMidYMid slice"
+    role="presentation"
+  >
+    <g class="trazas">
+      {board.traces.map((d) => <path d={d} />)}
+    </g>
+    <g class="pads">
+      {board.pads.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}
+    </g>
+  </svg>
+
+  <canvas class="campo-canvas" data-board></canvas>
+  <div class="campo-vineta"></div>
+</div>
+
+<style>
+  .campo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--surface-dark);
+  }
+
+  .campo-svg,
+  .campo-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .trazas path {
+    fill: none;
+    stroke: #9ea3ab;
+    stroke-width: 6;
+    opacity: 0.22;
+  }
+  .pads circle {
+    fill: none;
+    stroke: var(--accent-on-dark);
+    stroke-width: 7;
+    opacity: 0.5;
+  }
+
+  /* El canvas nace oculto: si WebGPU no arranca, nadie ve un hueco. */
+  .campo-canvas {
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  .campo-canvas[data-activo] { opacity: 1; }
+
+  /* Con el canvas activo el SVG se retira, para no sumar dos capas. */
+  .campo:has(.campo-canvas[data-activo]) .campo-svg { opacity: 0; }
+  .campo-svg { transition: opacity var(--dur-slow) var(--ease-out); }
+
+  /*
+   * Viñeta: asegura contraste del titular sobre cualquier estado del campo.
+   * Es funcional, no decorativa — sin ella el texto no cumpliría AA.
+   */
+  .campo-vineta {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 50% 45%, rgba(29, 29, 31, 0.25) 0%, rgba(29, 29, 31, 0.88) 70%, var(--surface-dark) 100%);
+  }
+</style>

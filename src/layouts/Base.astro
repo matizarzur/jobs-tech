@@ -1,0 +1,107 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { negocio } from '../data/negocio';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+}
+const { titulo, descripcion } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+/* Datos estructurados: clave para SEO local, y todos los campos son verificados. */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: negocio.nombreCompleto,
+  description: descripcion,
+  url: canonical,
+  telephone: negocio.contacto.telefonoE164,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: negocio.direccion.calle,
+    addressLocality: negocio.direccion.ciudad,
+    addressRegion: negocio.direccion.provincia,
+    postalCode: negocio.direccion.codigoPostal,
+    addressCountry: negocio.direccion.pais,
+  },
+  openingHours: negocio.horarios.schema,
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: negocio.reputacion.puntaje,
+    reviewCount: negocio.reputacion.total,
+    bestRating: 5,
+  },
+  sameAs: [negocio.contacto.instagram],
+  areaServed: { '@type': 'City', name: 'Mendoza' },
+};
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1d1d1f" />
+
+    <!-- Precarga de la fuente del titular: evita el salto tipográfico del hero -->
+    <link
+      rel="preload"
+      href="/fonts/schibsted-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:image" content={new URL('/img/og.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!--
+      Habilita el estado inicial del revelado antes del primer pintado, para que no
+      se vea un destello del contenido a opacidad plena. Si este script no corre,
+      .js-reveal nunca se aplica y el contenido queda visible: es el modo seguro.
+    -->
+    <script is:inline>
+      document.documentElement.classList.add('js-reveal');
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+
+  <body>
+    <a href="#contenido" class="salto">Saltar al contenido</a>
+    <slot />
+  </body>
+</html>
+
+<style>
+  /* Salto de navegación por teclado: oculto hasta recibir foco */
+  .salto {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-xs);
+    z-index: 100;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-light);
+    color: var(--text-primary);
+    border-radius: var(--radius-pill);
+    font-size: var(--type-caption);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .salto:focus-visible { transform: none; }
+</style>

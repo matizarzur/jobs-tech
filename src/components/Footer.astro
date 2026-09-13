@@ -1,0 +1,66 @@
+---
+import { negocio } from '../data/negocio';
+import Icono from './Icono.astro';
+const anio = new Date().getFullYear();
+---
+
+<footer class="footer theme-black">
+  <div class="container">
+    <div class="fila">
+      <span class="marca">
+        <span class="jobs">JOBS</span><span class="tech">TECH</span>
+      </span>
+
+      <a class="social" href={negocio.contacto.instagram} target="_blank" rel="noopener">
+        <Icono nombre="instagram" tamano={18} />
+        <span>{negocio.contacto.instagramUsuario}</span>
+      </a>
+    </div>
+
+    <p class="legal">
+      © <span class="tnum">{anio}</span> {negocio.nombre} · {negocio.direccion.calle},
+      {negocio.direccion.ciudad}, Argentina
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--hairline-dark);
+  }
+
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .marca {
+    font-size: var(--type-caption);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .jobs { color: var(--text-primary-dark); }
+  .tech { color: var(--accent-on-dark); }
+
+  .social {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    font-size: var(--type-caption);
+    color: var(--text-secondary-dark);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+  .social:hover { color: var(--text-primary-dark); }
+
+  .legal {
+    margin-top: var(--space-lg);
+    font-size: var(--type-fine);
+    color: var(--text-secondary-dark);
+  }
+</style>

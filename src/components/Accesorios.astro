@@ -1,0 +1,87 @@
+---
+/* Categorías respaldadas por el texto de marca ("comercializamos accesorios y
+   dispositivos") y por el feed de Instagram, donde se observó venta de MacBook con
+   software incluido. No se listan precios: no hay ninguno público (restricción §7). */
+const items = [
+  { titulo: 'Equipos', detalle: 'iPhone, iPad y Mac disponibles en el local.' },
+  { titulo: 'MacBook con software', detalle: 'Entregadas listas para trabajar, con el software de base instalado.' },
+  { titulo: 'Carga y cables', detalle: 'Cargadores y cables compatibles, probados antes de salir.' },
+  { titulo: 'Audio', detalle: 'Auriculares y accesorios de audio.' },
+  { titulo: 'Protección', detalle: 'Fundas y vidrios templados según modelo.' },
+];
+---
+
+<section class="accesorios theme-dark" id="accesorios">
+  <div class="container">
+    <h2 class="reveal">Shop &amp; Service.</h2>
+    <p class="intro reveal">
+      No solo reparamos. Comercializamos accesorios y dispositivos, así que podés salir
+      del local con el problema resuelto.
+    </p>
+  </div>
+
+  <!-- Tira desplazable: ritmo horizontal, el único de la página -->
+  <ul class="tira" tabindex="0" aria-label="Accesorios y dispositivos disponibles">
+    {items.map((i) => (
+      <li>
+        <span class="titulo">{i.titulo}</span>
+        <span class="detalle">{i.detalle}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .accesorios { padding-block: var(--space-section); }
+
+  h2 { color: var(--text-primary-dark); }
+  .intro {
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead);
+    color: var(--text-tertiary-dark);
+    max-width: 46ch;
+  }
+
+  .tira {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-on-dark) transparent;
+  }
+  /* Scrollbar tematizada: superficie del navegador, no default */
+  .tira::-webkit-scrollbar { height: 6px; }
+  .tira::-webkit-scrollbar-track { background: var(--hairline-dark); border-radius: var(--radius-pill); }
+  .tira::-webkit-scrollbar-thumb { background: var(--accent-on-dark); border-radius: var(--radius-pill); }
+
+  .tira li {
+    flex: 0 0 auto;
+    width: min(78vw, 300px);
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-lg);
+    border: 1px solid var(--hairline-dark);
+    border-radius: var(--radius-md);
+    scroll-snap-align: start;
+  }
+
+  .titulo {
+    font-size: var(--type-h3);
+    font-weight: 600;
+    letter-spacing: var(--tracking);
+    color: var(--text-primary-dark);
+  }
+  .detalle { color: var(--text-secondary-dark); }
+
+  @media (min-width: 1069px) {
+    .tira {
+      max-width: var(--container-content);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+  }
+</style>

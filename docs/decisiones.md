@@ -76,3 +76,47 @@ de UI — que es el método de control del pilar *Alineación de estilo* de la m
 6.2 del brief. Trabajar sin ese control y descubrirlo con la landing a medias sería
 mucho más caro que reiniciar con cero código escrito. Se documentó todo en
 `docs/00-setup-skills.md` y `docs/brief.md` para que el reinicio no pierda contexto.
+
+---
+
+## D-004 — Stack: Astro con CSS propio, sin Tailwind ni shadcn
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Contexto.** 21st.dev, la biblioteca que el brief indica como base de componentes,
+asume React + Tailwind + shadcn/ui.
+
+**Decisión.** Astro 5 con CSS de custom properties. Una sola dependencia de producción.
+Los componentes de 21st.dev se reimplementan adaptados en vez de instalarse.
+
+**Por qué.** Tres razones. (1) La investigación 1.1 dejó **valores exactos medidos**
+(734px, 1068px, −0.015em, 250ms, easeOutCubic); expresarlos como tokens CSS es más
+preciso que traducirlos a una escala de utilidades ajena. (2) El brief §4 pide evitar
+librerías innecesarias, y para nueve secciones estáticas React no aporta nada: Astro
+entrega cero JS por defecto y aun así permite componentizar. (3) La restricción §7
+prohíbe copiar literal los componentes, así que la compatibilidad de stack con
+21st.dev no tenía valor real.
+
+**Costo aceptado.** No se puede pegar código de 21st.dev. Es justamente lo que el brief
+pide evitar.
+
+---
+
+## D-005 — Sin animación en la calificación
+**Fecha:** 2026-09-13 · **Estado:** aplicada (revierte una decisión previa)
+
+**Contexto.** `investigacion/1.3` había reservado a la cifra de reputación "el único
+número animado de la página", por ser el activo de confianza más fuerte.
+
+**Hallazgo.** Una captura de la página completa agarró el contador en **"4,6"** camino
+a 5,0. No es un problema de timing: animar una calificación real implica, por diseño,
+mostrar durante casi un segundo un puntaje que no es el de la empresa.
+
+**Decisión.** Se eliminó la animación. El puntaje se muestra estático.
+
+**Por qué.** El segundo atributo más mencionado por los clientes en Google es la
+**honestidad** (20 menciones). Una landing que muestra "4,6" para un negocio con 5,0
+contradice, en un detalle, el activo que el resto de la página construye. Además
+elimina JavaScript y una clase entera de fallos.
+
+**Nota:** `investigacion/1.3` quedó anotado con la reversión para que la investigación
+no contradiga al código.

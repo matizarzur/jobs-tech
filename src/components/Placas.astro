@@ -1,0 +1,90 @@
+---
+import { buildBoard } from '../scripts/board-svg';
+// Grilla mas densa y semilla distinta: mismo lenguaje, otra escala de aumento.
+const detalle = buildBoard(10, 10, 77021);
+---
+
+<section class="placas theme-dark" id="servicio">
+  <div class="container">
+    <div class="par">
+      <figure class="visual reveal">
+        <svg viewBox={`0 0 ${detalle.width} ${detalle.height}`} role="img"
+             aria-label="Detalle ampliado de trazas y puntos de soldadura de una placa lógica">
+          <g class="trazas">{detalle.traces.map((d) => <path d={d} />)}</g>
+          <g class="pads">{detalle.pads.map((p) => <circle cx={p.cx} cy={p.cy} r={p.r} />)}</g>
+        </svg>
+      </figure>
+
+      <div class="texto reveal">
+        <h2>Reparación a nivel placa.</h2>
+        <p class="bajada">
+          Es la diferencia entre cambiarte un módulo completo y arreglar lo que
+          realmente falló.
+        </p>
+        <p>
+          Contamos con recursos humanos altamente capacitados en reparación compleja de
+          placas. Trabajamos con microsoldadura sobre componentes de milímetros, ahí
+          donde la mayoría de los talleres ya te dijo que no hay nada que hacer.
+        </p>
+        <p class="cita">
+          «Mi Mac quedó impecable, me habían dicho en otro lugar que no tenía arreglo.»
+          <span class="fuente">— Opinión publicada en Google</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .placas { padding-block: var(--space-section); }
+
+  .par {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .visual {
+    margin: 0;
+    border: 1px solid var(--hairline-dark);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #191919;
+  }
+  .visual svg { width: 100%; height: auto; }
+  .trazas path { fill: none; stroke: #9ea3ab; stroke-width: 5; opacity: 0.3; }
+  .pads circle { fill: none; stroke: var(--accent-on-dark); stroke-width: 6; opacity: 0.62; }
+
+  h2 { color: var(--text-primary-dark); max-width: 18ch; }
+
+  .bajada {
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead);
+    color: var(--text-tertiary-dark);
+    max-width: 38ch;
+  }
+  .texto p:not(.bajada):not(.cita) {
+    margin-top: var(--space-lg);
+    color: var(--text-secondary-dark);
+    max-width: 46ch;
+  }
+
+  /* Cita: se distingue por una traza de cobre, no por una card ni una sombra */
+  .cita {
+    margin-top: var(--space-xl);
+    padding-left: var(--space-md);
+    border-left: 1px solid var(--accent-on-dark);
+    color: var(--text-primary-dark);
+    max-width: 42ch;
+  }
+  .fuente {
+    display: block;
+    margin-top: var(--space-xs);
+    font-size: var(--type-caption);
+    color: var(--text-secondary-dark);
+  }
+
+  @media (min-width: 735px) {
+    .par { grid-template-columns: 1fr 1fr; gap: var(--space-3xl); }
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+import { negocio } from '../data/negocio';
+import CampoPlaca from './CampoPlaca.astro';
+import Icono from './Icono.astro';
+
+const { reputacion, direccion, contacto } = negocio;
+---
+
+<section class="hero theme-dark" id="contenido">
+  <CampoPlaca />
+
+  <div class="hero-contenido container">
+    <!--
+      Sin kicker ni eyebrow sobre el titular: ban absoluto del craft-floor.
+      El titular se sostiene solo.
+      El copy sale del posicionamiento de investigacion/1.5: el diferenciador real es
+      resolver lo que otro taller ya descartó.
+    -->
+    <h1>Reparamos lo que otros no.</h1>
+
+    <p class="bajada">
+      Servicio técnico Apple en Mendoza, especializado en reparación compleja de
+      placas. Diagnóstico claro, repuestos de calidad y tu equipo operativo.
+    </p>
+
+    <div class="acciones">
+      <a class="btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
+        <Icono nombre="whatsapp" tamano={20} />
+        <span>Escribinos por WhatsApp</span>
+      </a>
+      <a class="btn-secundario" href={`tel:${contacto.telefonoE164}`}>
+        <Icono nombre="telefono" tamano={18} />
+        <span>{negocio.contacto.telefono}</span>
+      </a>
+    </div>
+
+    <!-- El "dónde" y la prueba social entran arriba del pliegue (investigacion/1.4) -->
+    <ul class="datos">
+      <li>
+        <Icono nombre="estrella" tamano={16} />
+        <span><strong>{reputacion.puntaje.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</strong> en Google · <span class="tnum">{reputacion.total}</span> opiniones</span>
+      </li>
+      <li>
+        <Icono nombre="pin" tamano={16} />
+        <span>{direccion.calle}, {direccion.ciudad}</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(92svh, 900px);
+    padding-block: var(--space-3xl) var(--space-section);
+    overflow: hidden;
+  }
+
+  .hero-contenido {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    max-width: 18ch;
+    color: var(--text-primary-dark);
+  }
+
+  .bajada {
+    max-width: 46ch;
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead);
+    color: var(--text-tertiary-dark);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-2xl);
+  }
+
+  .btn-primario,
+  .btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-pill);
+    font-size: var(--type-body);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out);
+  }
+  .btn-primario:active,
+  .btn-secundario:active { transform: scale(0.95); }
+
+  .btn-primario {
+    background: var(--accent-on-dark);
+    color: var(--surface-dark);
+  }
+  .btn-primario:hover { background: #f0a860; }
+
+  .btn-secundario {
+    border: 1px solid var(--hairline-dark);
+    color: var(--text-primary-dark);
+  }
+  .btn-secundario:hover { background: rgba(255, 255, 255, 0.06); }
+
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+    margin-top: var(--space-2xl);
+    font-size: var(--type-caption);
+    color: var(--text-secondary-dark);
+  }
+  .datos li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .datos strong {
+    color: var(--accent-on-dark);
+    font-weight: 600;
+  }
+</style>

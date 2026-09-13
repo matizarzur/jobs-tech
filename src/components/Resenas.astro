@@ -1,0 +1,85 @@
+---
+import { negocio } from '../data/negocio';
+const { resenas, reputacion } = negocio;
+---
+
+<section class="resenas theme-light" id="resenas">
+  <div class="container">
+    <h2 class="reveal">Lo que dicen los clientes.</h2>
+    <p class="intro reveal">
+      Reseñas publicadas en nuestra ficha de Google, con nombre y apellido.
+    </p>
+
+    <ul class="lista">
+      {resenas.map((r) => (
+        <li class="reveal">
+          <blockquote>
+            <p>{r.texto}</p>
+          </blockquote>
+          <footer>
+            <span class="autor">{r.autor}</span>
+            <span class="meta">{r.equipo} · {r.cuando}</span>
+          </footer>
+        </li>
+      ))}
+    </ul>
+
+    <p class="agregado reveal">
+      <span>{reputacion.puntaje.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
+      de <span class="tnum">5</span> sobre
+      <span class="tnum">{reputacion.total}</span> opiniones en Google.
+    </p>
+  </div>
+</section>
+
+<style>
+  .resenas { padding-block: var(--space-section); }
+
+  h2 { color: var(--text-primary); }
+  .intro { margin-top: var(--space-lg); color: var(--text-secondary); }
+
+  .lista {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-2xl);
+  }
+
+  /*
+   * Columnas de texto separadas por hairline, sin cards ni sombras.
+   * La jerarquía la da el ancho de medida, no un contenedor.
+   */
+  .lista li {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--hairline-light);
+  }
+
+  blockquote { margin: 0; }
+  blockquote p {
+    font-size: var(--type-lead);
+    color: var(--text-primary);
+    text-wrap: pretty;
+  }
+
+  footer { margin-top: var(--space-md); }
+  .autor {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .meta {
+    display: block;
+    margin-top: var(--space-2xs);
+    font-size: var(--type-caption);
+    color: var(--text-secondary);
+  }
+
+  .agregado {
+    margin-top: var(--space-2xl);
+    font-size: var(--type-caption);
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 735px) {
+    .lista { grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
+  }
+</style>

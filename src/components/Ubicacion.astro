@@ -1,0 +1,112 @@
+---
+import { negocio } from '../data/negocio';
+import Icono from './Icono.astro';
+
+const { direccion, contacto, horarios } = negocio;
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${direccion.calle}, ${direccion.ciudad}`,
+)}`;
+---
+
+<section class="ubicacion theme-dark" id="ubicacion">
+  <div class="container">
+    <div class="par">
+      <div class="reveal">
+        <h2>Estamos en Mendoza.</h2>
+        <p class="bajada">
+          Traé tu equipo al local, o escribinos antes para contarnos qué le pasa.
+        </p>
+
+        <a class="btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
+          <Icono nombre="whatsapp" tamano={20} />
+          <span>Escribinos por WhatsApp</span>
+        </a>
+      </div>
+
+      <dl class="datos reveal">
+        <div class="dato">
+          <dt><Icono nombre="pin" tamano={18} /><span>Dirección</span></dt>
+          <dd>
+            <a href={mapa} target="_blank" rel="noopener">{direccion.calle}</a><br />
+            <span class="sec">{direccion.referencia} · {direccion.ciudad}</span>
+          </dd>
+        </div>
+
+        <div class="dato">
+          <dt><Icono nombre="reloj" tamano={18} /><span>Horarios</span></dt>
+          <dd>
+            {horarios.resumen}<br />
+            <span class="sec tnum">{horarios.tramos.join(' y ')}</span><br />
+            <span class="sec">{horarios.cerrado}</span>
+          </dd>
+        </div>
+
+        <div class="dato">
+          <dt><Icono nombre="telefono" tamano={18} /><span>Teléfono</span></dt>
+          <dd><a class="tnum" href={`tel:${contacto.telefonoE164}`}>{contacto.telefono}</a></dd>
+        </div>
+
+        <div class="dato">
+          <dt><Icono nombre="accesible" tamano={18} /><span>Accesibilidad</span></dt>
+          <dd><span class="sec">Entrada accesible para sillas de ruedas</span></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ubicacion { padding-block: var(--space-section); }
+
+  .par { display: grid; gap: var(--space-2xl); }
+
+  h2 { color: var(--text-primary-dark); max-width: 16ch; }
+  .bajada {
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead);
+    color: var(--text-tertiary-dark);
+    max-width: 34ch;
+  }
+
+  .btn-primario {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    margin-top: var(--space-xl);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-pill);
+    background: var(--accent-on-dark);
+    color: var(--surface-dark);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out);
+  }
+  .btn-primario:hover { background: #f0a860; }
+  .btn-primario:active { transform: scale(0.95); }
+
+  .datos { margin: 0; display: grid; gap: var(--space-lg); }
+  .dato { padding-top: var(--space-md); border-top: 1px solid var(--hairline-dark); }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--type-caption);
+    color: var(--text-secondary-dark);
+  }
+  dd {
+    margin: var(--space-xs) 0 0;
+    color: var(--text-primary-dark);
+  }
+  dd a { color: var(--accent-on-dark); }
+  .sec { color: var(--text-secondary-dark); }
+
+  @media (min-width: 735px) {
+    .datos { grid-template-columns: 1fr 1fr; gap: var(--space-lg) var(--space-xl); }
+  }
+  @media (min-width: 1069px) {
+    .par { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-3xl); }
+  }
+</style>

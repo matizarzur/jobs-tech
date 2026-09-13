@@ -1,0 +1,33 @@
+---
+import { trazos, type NombreIcono } from './iconos';
+
+interface Props {
+  nombre: NombreIcono;
+  tamano?: number;
+  class?: string;
+}
+const { nombre, tamano = 24, class: clase = '' } = Astro.props;
+
+// Los sub-trazos vienen separados por " M"; se restituye el comando al partir.
+const partes = trazos[nombre].split(' M').map((seg, i) => (i === 0 ? seg : `M${seg}`));
+---
+
+<svg
+  class={`icono ${clase}`}
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {partes.map((d) => <path d={d} />)}
+</svg>
+
+<style>
+  .icono { flex: none; }
+</style>
