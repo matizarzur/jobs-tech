@@ -1,0 +1,74 @@
+/*
+ * Tokens del sistema de diseño de JOBS TECH.
+ * Todos los valores derivan de docs/design-system.md, que a su vez deriva de las
+ * mediciones documentadas en docs/investigacion/1.1-estetica-apple.md.
+ * No introducir valores nuevos acá sin actualizar esos documentos.
+ */
+
+:root {
+  /* Superficies — ni negro ni blanco puro para contenido */
+  --surface-light: #f5f5f7;
+  --surface-light-pure: #ffffff;
+  --surface-dark: #1d1d1f;
+  --surface-black: #000000;
+
+  /* Texto — ratios WCAG verificados en design-system.md §2 */
+  --text-primary: #1d1d1f;        /* 15,46:1 sobre --surface-light */
+  --text-secondary: #6e6e73;      /*  4,66:1 sobre --surface-light */
+  --text-primary-dark: #f5f5f7;   /* 15,46:1 sobre --surface-dark  */
+  --text-secondary-dark: #86868b; /*  4,65:1 sobre --surface-dark  */
+  --text-tertiary-dark: #a1a1a6;  /*  6,54:1 sobre --surface-dark  */
+
+  /* Acento cobre — dos tokens según superficie. NUNCA cruzarlos. */
+  --accent: #a65213;              /*  5,03:1 sobre claro. 3,08:1 sobre oscuro → no usar ahí */
+  --accent-on-dark: #e89a4d;      /*  7,34:1 sobre oscuro. 2,11:1 sobre claro → no usar ahí */
+
+  /* Divisores */
+  --hairline-light: rgba(0, 0, 0, 0.08);
+  --hairline-dark: rgba(255, 255, 255, 0.12);
+
+  /* Tipografía */
+  --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tracking: -0.015em;
+
+  --type-display: clamp(2.5rem, 8vw, 6rem);
+  --type-h2: clamp(2rem, 5vw, 3.5rem);
+  --type-h3: clamp(1.375rem, 3vw, 1.75rem);
+  --type-lead: clamp(1.125rem, 2.5vw, 1.5rem);
+  --type-body: 1.0625rem; /* 17px, no 16 */
+  --type-caption: 0.875rem;
+  --type-fine: 0.75rem;
+
+  /* Contenedores — medidos en el CSS de producción de Apple */
+  --container-text: 734px;
+  --container-content: 1068px;
+  --container-wide: 1440px;
+
+  /* Espaciado, base 8px (--space-md es 17px, acompaña la línea del cuerpo) */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 17px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-section: clamp(64px, 10vw, 120px);
+  --gutter: clamp(20px, 5vw, 40px);
+
+  /* Formas */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Movimiento — curva y duraciones medidas en Apple */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+  --dur-micro: 120ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+
+  /* La única sombra del sistema, y va sobre fotografía */
+  --shadow-product: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
+}
