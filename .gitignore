@@ -23,3 +23,6 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Impeccable: binario de plataforma (reinstalable con `impeccable install`)
+.claude/skills/impeccable/scripts/bin/
