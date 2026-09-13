@@ -176,3 +176,64 @@ componer sobre negro.
 **Casos especiales documentados en el script:** los AirPods (cuerpo blanco puro que
 toca el fondo) usan tolerancia 4 más filtro de mediana contra el ruido JPEG; el Apple
 Watch se recorta contra negro en vez de blanco.
+
+---
+
+## D-009 — Animación del logotipo diseñada, no replicada
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Contexto.** El cliente pidió incluir una animación del logo "basada en el mockup del
+video" (`animation_idea.mp4`).
+
+**Hallazgo.** El video **no tiene movimiento**. Se muestrearon 24 fotogramas a lo largo
+de sus 10 s y se calculó la diferencia absoluta acumulada entre consecutivos: da
+**exactamente 0**. Es una imagen fija renderizada como video. No había animación que
+replicar.
+
+**Decisión.** Diseñar la animación tomando del mockup su registro —oscuro, calmo, sin
+estridencia— y construirla sobre el **asset real**, en tres capas:
+
+1. **Entrada** (una vez): opacidad, escala 0,955 → 1 y desenfoque que se resuelve.
+2. **Refracción del anillo** (24 s, en bucle): rotación de tono sobre un recorte de
+   300×300 centrado en la "o". Como el resto del logotipo es plateado casi sin
+   saturación, `hue-rotate` solo afecta visiblemente al anillo.
+3. **Destello especular** (12 s): una banda de luz recortada con la silueta del propio
+   logo, como luz sobre vidrio.
+
+**Por qué no se redibujó el logo.** Vectorizarlo habría implicado reinterpretar la
+marca. Animar el PNG real conserva el lettering exacto que diseñó el cliente.
+
+**Detalle técnico que costó dos iteraciones.** El recorte del anillo trae su propio
+halo; superpuesto al halo del logo base producía un recuadro claro visible alrededor de
+la "o". Se resolvió con una máscara radial anular (radios 60 % y 90 % del medio lado,
+derivados de la medición: anillo entre 89 y 138 px).
+
+**Ubicación del anillo, medida y no estimada:** se buscaron los píxeles con saturación
+> 0,60 y se tomó la mediana → centro en 35,38 % / 44,13 % del logo recortado.
+
+---
+
+## D-010 — Assets: originales fuera de `public/`, publicados en WebP
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Contexto.** El build pesaba **12 MB**. Astro copia todo `public/` a `dist/`, así que
+se estaban publicando los originales sin usar —incluido el video de referencia de
+2,8 MB— más PNG sin optimizar.
+
+**Decisión.**
+- Los originales pasan a `assets/originales/` (fuera de `public/`, versionados para
+  poder reproducir el pipeline).
+- `public/` contiene solo lo que se publica, en **WebP**.
+
+**Resultado: 12 MB → 632 KB**, un 95 % menos.
+
+| Asset | Antes | Después |
+|---|---|---|
+| `placa` | 2016 KB PNG | **152 KB** WebP |
+| `logo-jobstech` | 1362 KB PNG | **157 KB** WebP |
+| `logo-anillo` | 242 KB PNG | **28 KB** WebP |
+| 8 productos | 1385 KB PNG | **145 KB** WebP |
+| video sin usar | 2801 KB | **no se publica** |
+
+El WebP conserva el alfa de los recortes y funciona también como `mask-image`, que era
+el único uso que podía romperse; se verificó renderizado.

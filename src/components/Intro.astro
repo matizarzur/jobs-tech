@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { negocio } from '../data/negocio';
 import Estrellas from './Estrellas.astro';
+import LogoAnimado from './LogoAnimado.astro';
 import Icono from './Icono.astro';
 
 /*
@@ -11,7 +12,7 @@ import Icono from './Icono.astro';
  * si no, se usa el PNG. La detección es en tiempo de build, así que subir el archivo
  * y reconstruir alcanza: no hay que tocar este componente.
  *
- * public/videos/animation_idea.mp4 NO se usa acá: es una referencia de concepto
+ * assets/originales/animation_idea.mp4 NO se usa acá: es una referencia de concepto
  * (un mockup de sitio en una laptop), no la animación del logo.
  */
 const CANDIDATOS = ['/videos/logo.webm', '/videos/logo.mp4'];
@@ -32,7 +33,7 @@ const { reputacion, contacto } = negocio;
           loop
           playsinline
           preload="metadata"
-          poster="/img/logo-jobstech.png"
+          poster="/img/logo-jobstech.webp"
           aria-label={`${negocio.nombre}, animación del logotipo`}
         >
           {videoLogo.map((ruta) => (
@@ -40,14 +41,7 @@ const { reputacion, contacto } = negocio;
           ))}
         </video>
       ) : (
-        <img
-          class="logo-img"
-          src="/img/logo-jobstech.png"
-          alt={`${negocio.nombre}, servicio técnico Apple`}
-          width="1156"
-          height="571"
-          fetchpriority="high"
-        />
+        <LogoAnimado class="logo-img" />
       )}
     </div>
 
@@ -111,12 +105,15 @@ const { reputacion, contacto } = negocio;
     place-items: center;
     width: min(86vw, 520px);
   }
-  .logo-img,
   .logo-video {
     width: auto;
     max-width: 100%;
     max-height: clamp(110px, 22svh, 250px);
     object-fit: contain;
+  }
+  /* El logo animado se dimensiona por ancho y la proporción fija hace el resto. */
+  .marca-hero :global(.logo-img) {
+    width: min(100%, calc(clamp(110px, 22svh, 250px) * 1156 / 571));
   }
 
   /*

@@ -15,7 +15,7 @@ import sharp from 'sharp';
 import { readdirSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-const ORIGEN = 'public/img';
+const ORIGEN = 'assets/originales';
 const DESTINO = 'public/img/recortadas';
 const TOLERANCIA = 26;   // distancia al blanco que todavía se considera fondo
 
@@ -49,7 +49,8 @@ const OBJETIVOS = [
   { archivo: 'watch-ultra.webp',         fondo: 'negro'  },
 ];
 
-const salida = (f) => path.parse(f).name.replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '.png';
+// WebP: mantiene el alfa del recorte y pesa una fracción del PNG equivalente.
+const salida = (f) => path.parse(f).name.replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '.webp';
 
 async function recortar(archivo, fondo) {
   const tolerancia = TOLERANCIA_POR_ARCHIVO[archivo] ?? TOLERANCIA;
@@ -119,7 +120,7 @@ async function recortar(archivo, fondo) {
   await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
     .trim({ threshold: 1 })                       // recorta el aire sobrante
     .resize({ width: 900, withoutEnlargement: true })
-    .png({ compressionLevel: 9, palette: false })
+    .webp({ quality: 86, effort: 6 })
     .toFile(destino);
 
   let opacos = 0;

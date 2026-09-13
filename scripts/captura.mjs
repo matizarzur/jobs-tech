@@ -10,6 +10,7 @@
  *                                [--hover <selector>]  posa el mouse sobre el elemento
  *                                [--focus <selector>]  enfoca el elemento
  *                                [--viewport]          captura solo el viewport
+ *                                [--delay <ms>]        espera extra antes de capturar
  */
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -25,6 +26,8 @@ const iHover = process.argv.indexOf('--hover');
 const selectorHover = iHover > -1 ? process.argv[iHover + 1] : null;
 const iFoco = process.argv.indexOf('--focus');
 const selectorFoco = iFoco > -1 ? process.argv[iFoco + 1] : null;
+const iDelay = process.argv.indexOf('--delay');
+const demora = iDelay > -1 ? Number(process.argv[iDelay + 1]) : 0;
 const PUERTO = 9222 + Math.floor(Math.random() * 300);
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,7 +76,7 @@ await enviar('Page.navigate', { url });
 await esperar(5000);
 
 // Recorre la página para disparar los IntersectionObserver del revelado.
-await enviar('Runtime.evaluate', {
+if (!demora) await enviar('Runtime.evaluate', {
   expression: `(async () => {
     const paso = innerHeight * 0.7;
     for (let y = 0; y < document.body.scrollHeight; y += paso) {
@@ -104,6 +107,8 @@ if (selectorHover) {
   await enviar('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 });
   await esperar(900);
 }
+
+if (demora) await esperar(demora);
 
 if (selectorFoco) {
   await enviar('Runtime.evaluate', {
