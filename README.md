@@ -30,6 +30,29 @@ Queda en `http://localhost:4321`.
 | `npm run build` | Build de producción en `dist/` |
 | `npm run preview` | Sirve el build |
 | `npm run check` | Chequeo de tipos |
+| `npm run servir` | Sirve `dist/` sin validación de host (para túneles) |
+| `npm run deploy` | Build y publicación en Cloudflare |
+
+## Publicación
+
+En línea: **https://jobstech.jobstech-landing.workers.dev**
+
+```bash
+npm run deploy
+```
+
+Se despliega como **sitio estático puro**: `wrangler.jsonc` no declara `main`, así que
+no hay código de servidor, solo assets servidos desde el borde.
+
+> Si alguna vez se corre `wrangler pages project create`, tener cuidado: ejecuta
+> `astro add cloudflare` por su cuenta, agrega el adaptador y convierte el build en un
+> Worker con SSR. Este proyecto no lo necesita.
+
+Para apuntar a otro dominio (el canonical y las etiquetas de Open Graph lo usan):
+
+```bash
+SITE_URL=https://jobstech.com.ar npm run deploy
+```
 
 ## Estructura
 

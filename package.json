@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "servir": "node scripts/servir.mjs 4322 dist",
-    "deploy": "astro build && wrangler pages deploy dist --project-name=jobstech"
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "astro": "^5.16.2"
