@@ -34,6 +34,16 @@ const consulta = (nombre: string) =>
 
   <div class="container">
     <div class="encabezado">
+      <!-- Lockup "Shop & Service": es la marca comercial, y esta es la sección de venta -->
+      <img
+        class="marca-shop"
+        src="/img/logo-shop.webp"
+        alt="JOBS TECH Shop &amp; Service"
+        width="691"
+        height="268"
+        loading="lazy"
+        decoding="async"
+      />
       <h2 class="reveal">Equipos y accesorios.</h2>
       <p class="bajada reveal">
         No solo reparamos. Comercializamos dispositivos y accesorios Apple,
@@ -64,6 +74,12 @@ const consulta = (nombre: string) =>
   .productos { position: relative; }
 
   .encabezado { max-width: 40ch; }
+
+  .marca-shop {
+    width: auto;
+    height: clamp(52px, 7vw, 78px);
+    margin-bottom: var(--space-lg);
+  }
   .bajada {
     margin-top: var(--space-md);
     font-size: var(--type-lead);

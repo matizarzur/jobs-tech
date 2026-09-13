@@ -2,21 +2,21 @@
 /**
  * Animación del logotipo.
  *
- * El video que aportó el cliente (assets/originales/animation_idea.mp4) resultó ser una
- * imagen fija de 10 s: la diferencia acumulada entre sus 24 fotogramas muestreados da
- * exactamente 0. No había movimiento que replicar, así que la animación se diseñó
+ * El video que aportó el cliente (assets/originales/animation_idea.mp4) resultó ser
+ * una imagen fija de 10 s: la diferencia acumulada entre sus 24 fotogramas muestreados
+ * da exactamente 0. No había movimiento que replicar, así que la animación se diseñó
  * tomando del mockup su registro: oscuro, calmo y sin estridencia.
  *
  * No se redibuja el logotipo. Se anima el asset real en tres capas:
- *   1. base    — el PNG del logo, intacto.
- *   2. anillo  — un recorte de 300x300 centrado en la "o" (localizado midiendo los
- *                píxeles saturados del PNG: centro 35,38% / 44,13%, radio 89–138px).
- *                Se le rota el tono muy lento. Como el resto del logo es plateado
- *                casi sin saturación, hue-rotate solo afecta visiblemente al anillo.
+ *   1. base     — el logo, intacto.
+ *   2. anillo   — una copia recortada con clip-path al anillo de la "o", a la que se
+ *                 le rota el tono muy lento. El lettering es blanco puro, así que
+ *                 aunque el recorte roce letras vecinas, hue-rotate no las altera.
  *   3. destello — un barrido especular recortado con la silueta del propio logo,
- *                como luz pasando sobre vidrio.
+ *                 como luz pasando sobre vidrio.
  *
- * Animar el recorte y no el logo entero mantiene barata la zona de repintado.
+ * Geometría del anillo medida sobre el PNG (píxeles con saturación > 0,45):
+ * centro 28,9 % / 54,9 %, radio exterior 75,9 px sobre 627×172.
  */
 interface Props {
   class?: string;
@@ -24,23 +24,22 @@ interface Props {
 const { class: clase = '' } = Astro.props;
 ---
 
-<div class={`logo-animado ${clase}`} data-logo-animado>
+<div class={`logo-animado ${clase}`}>
   <img
     class="capa base"
-    src="/img/logo-jobstech.webp"
+    src="/img/logo.webp"
     alt="JOBS TECH, servicio técnico Apple"
-    width="1156"
-    height="571"
+    width="627"
+    height="172"
     fetchpriority="high"
   />
   <img
     class="capa anillo"
-    src="/img/logo-anillo.webp"
+    src="/img/logo.webp"
     alt=""
     aria-hidden="true"
-    width="300"
-    height="300"
-    loading="eager"
+    width="627"
+    height="172"
   />
   <span class="destello" aria-hidden="true"></span>
 </div>
@@ -50,44 +49,24 @@ const { class: clase = '' } = Astro.props;
     position: relative;
     display: block;
     width: 100%;
-    /* Proporción del logo recortado: evita salto de layout al cargar. */
-    aspect-ratio: 1156 / 571;
+    /* Proporción del logo: evita salto de layout al cargar. */
+    aspect-ratio: 627 / 172;
   }
 
-  .base {
+  .capa {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
 
-  /*
-   * Recorte del anillo, ubicado con las medidas tomadas del PNG.
-   * Se apoya exactamente sobre el anillo original, así que rotarle el tono
-   * reemplaza el color del anillo sin tocar el lettering.
-   */
   .anillo {
     position: absolute;
-    left: 22.405%;
-    top: 17.863%;
-    width: 25.952%;
-    height: 52.539%;
-    object-fit: contain;
+    inset: 0;
+    /* Solo el anillo de la "o". El porcentaje del radio se resuelve contra
+       sqrt((ancho² + alto²) / 2), de ahí el 17,8 %. */
+    clip-path: circle(17.8% at 28.9% 54.9%);
     pointer-events: none;
-    /*
-     * Recorte al anillo puro. Sin esta máscara el recorte aporta su propio halo
-     * encima del halo del logo base y se ve un recuadro claro alrededor de la "o".
-     * Los radios salen de la medición: anillo entre 89 y 138 px sobre un recorte de
-     * 300 px, o sea 59 % y 92 % del medio lado. Se dejan bordes suaves.
-     */
-    -webkit-mask-image: radial-gradient(
-      circle closest-side at 50% 50%,
-      transparent 0 52%, #000 60% 90%, transparent 97%
-    );
-    mask-image: radial-gradient(
-      circle closest-side at 50% 50%,
-      transparent 0 52%, #000 60% 90%, transparent 97%
-    );
   }
 
   /*
@@ -101,17 +80,17 @@ const { class: clase = '' } = Astro.props;
     background: linear-gradient(
       100deg,
       transparent 38%,
-      rgba(255, 255, 255, 0.70) 47%,
-      rgba(255, 255, 255, 0.95) 50%,
-      rgba(255, 255, 255, 0.70) 53%,
+      rgba(255, 255, 255, 0.55) 47%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0.55) 53%,
       transparent 62%
     );
     background-size: 260% 100%;
     background-repeat: no-repeat;
-    background-position: 160% 0;
-    mix-blend-mode: screen;
-    -webkit-mask-image: url('/img/logo-jobstech.webp');
-    mask-image: url('/img/logo-jobstech.webp');
+    background-position: 165% 0;
+    mix-blend-mode: overlay;
+    -webkit-mask-image: url('/img/logo.webp');
+    mask-image: url('/img/logo.webp');
     -webkit-mask-size: contain;
     mask-size: contain;
     -webkit-mask-repeat: no-repeat;
@@ -121,23 +100,17 @@ const { class: clase = '' } = Astro.props;
     opacity: 0;
   }
 
-  /* --- Entrada, una sola vez --- */
   @keyframes entrada {
     from { opacity: 0; transform: scale(0.955); filter: blur(6px); }
     to   { opacity: 1; transform: none;         filter: none; }
   }
 
-  /* --- Ambiente: el anillo refracta, muy lento --- */
   @keyframes refraccion {
     from { filter: hue-rotate(0deg); }
     to   { filter: hue-rotate(360deg); }
   }
 
-  /* --- Destello periódico sobre el lettering --- */
-  /*
-   * Raro y perceptible, en vez de frecuente e invisible: el barrido ocupa el último
-   * 20 % de un ciclo largo, así que pasa una vez cada 12 s y se nota cuando pasa.
-   */
+  /* Raro y perceptible: pasa una vez cada 12 s y se nota cuando pasa. */
   @keyframes barrido {
     0%,  80% { background-position: 165% 0; opacity: 0; }
     84%      { opacity: 1; }
@@ -145,9 +118,7 @@ const { class: clase = '' } = Astro.props;
     100%     { background-position: -65% 0; opacity: 0; }
   }
 
-  .js-reveal .logo-animado {
-    animation: entrada 1100ms var(--ease-out) both;
-  }
+  .js-reveal .logo-animado { animation: entrada 1100ms var(--ease-out) both; }
   .js-reveal .anillo {
     animation: refraccion 24s linear infinite;
     animation-delay: 900ms;
@@ -157,10 +128,8 @@ const { class: clase = '' } = Astro.props;
     animation-delay: 1400ms;
   }
 
-  /*
-   * Sin JS el logo se ve completo y quieto: la animación no es condición para
-   * que la marca se lea.
-   */
+  /* Sin JS el logo se ve completo y quieto: la animación no es condición
+     para que la marca se lea. */
   @media (prefers-reduced-motion: reduce) {
     .js-reveal .logo-animado,
     .js-reveal .anillo,

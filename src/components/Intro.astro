@@ -33,7 +33,7 @@ const { reputacion, contacto } = negocio;
           loop
           playsinline
           preload="metadata"
-          poster="/img/logo-jobstech.webp"
+          poster="/img/logo.webp"
           aria-label={`${negocio.nombre}, animación del logotipo`}
         >
           {videoLogo.map((ruta) => (
@@ -108,12 +108,12 @@ const { reputacion, contacto } = negocio;
   .logo-video {
     width: auto;
     max-width: 100%;
-    max-height: clamp(110px, 22svh, 250px);
+    max-height: clamp(90px, 16svh, 170px);
     object-fit: contain;
   }
   /* El logo animado se dimensiona por ancho y la proporción fija hace el resto. */
   .marca-hero :global(.logo-img) {
-    width: min(100%, calc(clamp(110px, 22svh, 250px) * 1156 / 571));
+    width: min(100%, calc(clamp(90px, 16svh, 170px) * 627 / 172));
   }
 
   /*
