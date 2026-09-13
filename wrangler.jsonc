@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jobstech",
+  "compatibility_date": "2026-09-11",
+  /*
+   * Despliegue de SOLO assets estáticos: no se declara "main", así que no hay
+   * código de servidor. La landing es estática y no necesita SSR.
+   *
+   * Nota: `wrangler pages project create` había agregado por su cuenta el adaptador
+   * @astrojs/cloudflare y convertido el build a un Worker con SSR. Se revirtió:
+   * sumaba una dependencia y un runtime para cero beneficio.
+   */
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+}
