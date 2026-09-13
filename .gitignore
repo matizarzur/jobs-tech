@@ -2,11 +2,12 @@
 node_modules/
 .pnpm-store/
 
-# Build
+# Build y artefactos generados
 dist/
 build/
 .vite/
 .output/
+.astro/
 
 # Entorno
 .env
