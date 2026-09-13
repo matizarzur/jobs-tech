@@ -1,0 +1,72 @@
+---
+/**
+ * Cinco estrellas que se despliegan al entrar en viewport, una tras otra.
+ *
+ * Se usa en la introducción y en opiniones. El despliegue es el único movimiento
+ * autorado que se repite en la página, y lo hace porque refuerza el mismo dato:
+ * la reputación verificada en Google.
+ *
+ * La estrella es SVG autorado, no un glifo Unicode ni un emoji.
+ */
+interface Props {
+  tamano?: number;
+  /** Etiqueta accesible; si se omite, el grupo se oculta a lectores de pantalla. */
+  etiqueta?: string;
+  class?: string;
+}
+const { tamano = 26, etiqueta, class: clase = '' } = Astro.props;
+const estrellas = [0, 1, 2, 3, 4];
+---
+
+<div
+  class={`estrellas ${clase}`}
+  style={`--tam:${tamano}px`}
+  role={etiqueta ? 'img' : undefined}
+  aria-label={etiqueta}
+  aria-hidden={etiqueta ? undefined : 'true'}
+  data-estrellas
+>
+  {estrellas.map((i) => (
+    <svg class="estrella" style={`--i:${i}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9L12 2.6Z" />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .estrellas {
+    display: inline-flex;
+    gap: calc(var(--tam) * 0.18);
+  }
+
+  .estrella {
+    width: var(--tam);
+    height: var(--tam);
+    fill: var(--estrella);
+    /*
+     * Estado de partida: plegada sobre su propio eje y sin brillo.
+     * Es el estado visible si el JS no corre, así que se lo compensa con
+     * .js-reveal más abajo: sin JS las estrellas se muestran completas.
+     */
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .js-reveal .estrella {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.3);
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      transform 620ms cubic-bezier(0.34, 1.8, 0.64, 1);
+    /* Cada estrella entra escalonada: el despliegue se lee de izquierda a derecha. */
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  .js-reveal [data-estrellas].is-in .estrella {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js-reveal .estrella { opacity: 1; transform: none; transition: none; }
+  }
+</style>

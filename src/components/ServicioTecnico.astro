@@ -1,0 +1,172 @@
+---
+import { negocio } from '../data/negocio';
+import Icono from './Icono.astro';
+
+/*
+ * Servicios ofrecidos, con el peso puesto en Mac.
+ * Todo sale del texto de marca (§2 del brief) y de lo verificado en
+ * docs/investigacion/1.5: reparación compleja de placas, repuestos, optimización
+ * de Mac y asesoramiento. No se agregan servicios sin respaldo.
+ */
+const servicios = [
+  {
+    titulo: 'Reparación a nivel placa',
+    detalle:
+      'Microsoldadura sobre componentes de milímetros en placas de MacBook, iPhone y iPad. Es donde la mayoría de los talleres ya te dijo que no hay nada que hacer.',
+    destacado: true,
+  },
+  {
+    titulo: 'Rendimiento de tu Mac',
+    detalle:
+      'Diagnóstico del estado real del equipo antes de recomendarte cualquier gasto. Muchas veces lo que parece un reemplazo se resuelve con una mejora puntual.',
+  },
+  {
+    titulo: 'Baterías y componentes',
+    detalle:
+      'Cambio de batería, teclado, pantalla y ventiladores con repuestos de alta calidad, sin esperas de importación.',
+  },
+  {
+    titulo: 'Asesoramiento',
+    detalle:
+      'Si tu Mac es tu herramienta de trabajo, te ayudamos a sacarle el máximo provecho según lo que hacés con ella.',
+  },
+];
+---
+
+<section class="servicio section" id="servicio">
+  <div class="container">
+    <div class="encabezado">
+      <h2 class="reveal">Especialistas en Mac.</h2>
+      <p class="bajada reveal">
+        Trabajamos solo sobre el ecosistema Apple. Eso nos permite conocer cada equipo
+        a fondo, y llegar donde un taller genérico no llega.
+      </p>
+    </div>
+
+    <div class="par">
+      <figure class="foto reveal">
+        <img
+          src="/img/placa_img.png"
+          alt="Placa lógica de una MacBook abierta durante una reparación, con el soporte de la batería levantado"
+          width="1537"
+          height="1023"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+
+      <ul class="lista">
+        {servicios.map((s) => (
+          <li class:list={['servicio-item', 'reveal', { destacado: s.destacado }]}>
+            <h3>{s.titulo}</h3>
+            <p>{s.detalle}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="cierre reveal">
+      <p>¿Tu equipo tiene un problema que nadie pudo resolver?</p>
+      <a class="btn btn-primario" href={negocio.contacto.whatsapp} target="_blank" rel="noopener">
+        <Icono nombre="whatsapp" tamano={20} />
+        <span>Contanos qué le pasa</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .encabezado { max-width: 40ch; }
+  h2 { color: var(--texto); }
+  .bajada {
+    margin-top: var(--space-md);
+    font-size: var(--type-lead);
+    color: var(--texto-medio);
+  }
+
+  .par {
+    display: grid;
+    gap: var(--space-2xl);
+    margin-top: var(--space-2xl);
+    align-items: center;
+  }
+
+  /*
+   * La foto es de la placa real del cliente, sin recuadro ni tarjeta:
+   * el PNG tiene fondo transparente y se apoya directo sobre el negro.
+   */
+  .foto { margin: 0; }
+  /*
+   * La foto corta en rectángulo duro contra el negro. El desvanecido de bordes la
+   * funde con la página, que es como Apple integra la fotografía de producto:
+   * la imagen termina en la superficie, no en un marco.
+   */
+  .foto img {
+    width: 100%;
+    height: auto;
+    -webkit-mask-image:
+      linear-gradient(to right,  transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 8%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right,  transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 8%, #000 88%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  .lista { display: grid; gap: var(--space-lg); }
+
+  .servicio-item {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--borde-sutil);
+  }
+  .servicio-item p {
+    margin-top: var(--space-xs);
+    color: var(--texto-medio);
+    max-width: 52ch;
+  }
+
+  /*
+   * El servicio diferencial se marca con el espectro del logo en el borde superior.
+   * Es el único lugar de la sección donde aparece color.
+   */
+  .servicio-item.destacado {
+    border-top: 0;
+    position: relative;
+    padding-top: calc(var(--space-lg) + 2px);
+  }
+  .servicio-item.destacado::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      90deg,
+      var(--esp-ambar), var(--esp-verde), var(--esp-cyan),
+      var(--esp-violeta), var(--esp-magenta)
+    );
+  }
+
+  .cierre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--borde-sutil);
+  }
+  .cierre p {
+    font-size: var(--type-h3);
+    font-weight: 600;
+    letter-spacing: var(--tracking);
+    max-width: 24ch;
+  }
+
+  @media (min-width: 900px) {
+    .par { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-3xl); }
+  }
+</style>

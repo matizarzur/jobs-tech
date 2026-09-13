@@ -1,0 +1,169 @@
+---
+import { existsSync } from 'node:fs';
+import { negocio } from '../data/negocio';
+import Estrellas from './Estrellas.astro';
+import Icono from './Icono.astro';
+
+/*
+ * Animación del logo.
+ *
+ * Si existe un video en public/videos/logo.(webm|mp4) se usa como marca del hero;
+ * si no, se usa el PNG. La detección es en tiempo de build, así que subir el archivo
+ * y reconstruir alcanza: no hay que tocar este componente.
+ *
+ * public/videos/animation_idea.mp4 NO se usa acá: es una referencia de concepto
+ * (un mockup de sitio en una laptop), no la animación del logo.
+ */
+const CANDIDATOS = ['/videos/logo.webm', '/videos/logo.mp4'];
+const videoLogo = CANDIDATOS.filter((ruta) => existsSync(`public${ruta}`));
+const hayVideo = videoLogo.length > 0;
+
+const { reputacion, contacto } = negocio;
+---
+
+<section class="intro" id="intro">
+  <div class="intro-inner container">
+    <div class="marca-hero">
+      {hayVideo ? (
+        <video
+          class="logo-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="/img/logo-jobstech.png"
+          aria-label={`${negocio.nombre}, animación del logotipo`}
+        >
+          {videoLogo.map((ruta) => (
+            <source src={ruta} type={ruta.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+          ))}
+        </video>
+      ) : (
+        <img
+          class="logo-img"
+          src="/img/logo-jobstech.png"
+          alt={`${negocio.nombre}, servicio técnico Apple`}
+          width="1156"
+          height="571"
+          fetchpriority="high"
+        />
+      )}
+    </div>
+
+    <h1 class="reveal">Reparamos lo que otros no.</h1>
+
+    <p class="bajada reveal">
+      Servicio técnico Apple en Mendoza. Especialistas en Mac, iPhone y iPad,
+      con reparación a nivel placa.
+    </p>
+
+    <div class="acciones reveal">
+      <a class="btn btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
+        <Icono nombre="whatsapp" tamano={20} />
+        <span>Escribinos por WhatsApp</span>
+      </a>
+      <a class="btn btn-secundario" href="#servicio">Ver servicios</a>
+    </div>
+
+    <div class="social">
+      <Estrellas tamano={22} etiqueta={`${reputacion.puntaje} de 5 estrellas en Google`} />
+      <p class="social-texto">
+        <strong>{reputacion.clientesTexto}</strong>
+        <span>Calificación {reputacion.puntaje.toLocaleString('es-AR', { minimumFractionDigits: 1 })} en {reputacion.fuente}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro {
+    /*
+     * Descuenta el nav sticky: con 100svh a secas el bloque quedaba 60–70px por
+     * debajo del pliegue y la última fila se cortaba al abrir la página.
+     */
+    min-height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-xl) var(--space-2xl);
+    /*
+     * Sin resplandor radial de fondo. El detector de anti-patrones lo marca como
+     * "radial-spotlight-glow", uno de los clichés de hero generado, y acá además era
+     * redundante: el logotipo ya trae su propio halo, que es real y no pintado.
+     */
+  }
+
+  .intro-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(var(--space-sm), 2svh, var(--space-lg));
+  }
+
+  /*
+   * El logo se dimensiona contra la ALTURA del viewport, no solo el ancho. Atarlo al
+   * ancho hacía que en pantallas bajas (una laptop de 768px) el bloque completo no
+   * entrara y la última fila quedara bajo el pliegue.
+   */
+  .marca-hero {
+    display: grid;
+    place-items: center;
+    width: min(86vw, 520px);
+  }
+  .logo-img,
+  .logo-video {
+    width: auto;
+    max-width: 100%;
+    max-height: clamp(110px, 22svh, 250px);
+    object-fit: contain;
+  }
+
+  /*
+   * El titular escala contra el ancho Y la altura. Atarlo solo al ancho hacía que en
+   * pantallas anchas pero bajas (1280x660) el bloque se pasara del pliegue.
+   */
+  h1 {
+    max-width: 16ch;
+    font-size: clamp(1.75rem, min(4.6vw, 6.4svh), 3.75rem);
+  }
+
+  .bajada {
+    max-width: 46ch;
+    font-size: clamp(0.9375rem, min(2vw, 2.5svh), 1.375rem);
+    color: var(--texto-medio);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+  }
+
+  .social {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: clamp(var(--space-xs), 1.5svh, var(--space-md));
+  }
+  .social-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--type-caption);
+  }
+  .social-texto strong {
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--texto);
+  }
+  .social-texto span { color: var(--texto-bajo); }
+
+  /* En pantallas muy bajas se recorta el aire antes que el contenido. */
+  @media (max-height: 620px) {
+    .intro { min-height: auto; padding-block: var(--space-2xl); }
+  }
+</style>

@@ -1,32 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import PruebaSocial from '../components/PruebaSocial.astro';
-import Origen from '../components/Origen.astro';
-import Placas from '../components/Placas.astro';
-import Repuestos from '../components/Repuestos.astro';
-import OptimizacionMac from '../components/OptimizacionMac.astro';
-import Accesorios from '../components/Accesorios.astro';
-import Resenas from '../components/Resenas.astro';
+import Intro from '../components/Intro.astro';
+import ServicioTecnico from '../components/ServicioTecnico.astro';
+import Productos from '../components/Productos.astro';
+import Opiniones from '../components/Opiniones.astro';
 import Ubicacion from '../components/Ubicacion.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <Base
-  titulo="JOBS TECH — Servicio técnico Apple en Mendoza | iPhone, iPad y MacBook"
-  descripcion="Servicio técnico Apple especializado en Mendoza. Reparación compleja de placas, repuestos de alta calidad y optimización de Mac. 5,0 en Google sobre 307 opiniones."
+  titulo="JOBS TECH — Servicio técnico Apple en Mendoza | Mac, iPhone y iPad"
+  descripcion="Servicio técnico Apple especializado en Mendoza. Reparación a nivel placa en Mac, iPhone y iPad, repuestos de alta calidad y venta de equipos. +300 clientes satisfechos."
 >
   <Nav />
   <main>
-    <Hero />
-    <PruebaSocial />
-    <Origen />
-    <Placas />
-    <Repuestos />
-    <OptimizacionMac />
-    <Accesorios />
-    <Resenas />
+    <Intro />
+    <ServicioTecnico />
+    <Productos />
+    <Opiniones />
     <Ubicacion />
   </main>
   <Footer />
@@ -34,26 +26,5 @@ import Footer from '../components/Footer.astro';
 
 <script>
   import { initReveal } from '../scripts/reveal';
-
   initReveal();
-
-  /*
-   * WebGPU: carga diferida. El módulo solo se descarga si el navegador declara
-   * soporte, así que quien no lo tiene no paga el bundle. La capa estática ya está
-   * visible en el HTML; el canvas se revela recién cuando confirmó que dibuja.
-   */
-  async function initCampo() {
-    const canvas = document.querySelector<HTMLCanvasElement>('[data-board]');
-    if (!canvas || !('gpu' in navigator)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    try {
-      const { initBoard } = await import('../scripts/webgpu-board');
-      const handle = await initBoard(canvas);
-      if (handle) canvas.dataset.activo = '';
-    } catch {
-      /* Silencio deliberado: la capa estática queda en su lugar. */
-    }
-  }
-  initCampo();
 </script>

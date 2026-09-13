@@ -8,55 +8,50 @@ Estructura tomada de la metodología de 9 secciones de `awesome-design-md` (ver
 
 ## 1. Tema visual
 
-Servicio técnico Apple premium. Sobrio, monocromo, tipografía protagonista y espacio
-en blanco generoso. La autoridad viene de la precisión, no del adorno: un único color
-de acento, cero gradientes decorativos, una sola sombra en todo el sistema.
+Servicio técnico Apple premium. **Una sola superficie para toda la página: negro puro.**
+No hay alternancia de secciones claras y oscuras — el sitio es un continuo mate, y la
+jerarquía la dan el tamaño tipográfico, el espacio y la elevación mínima de superficie.
 
-El acento es **cobre**, no azul. Razón: el azul es el color de Apple, y clonarlo
-convertiría a JOBS TECH en una imitación en vez de un especialista con identidad
-propia. El cobre remite a las **trazas y la soldadura de placas** — literalmente el
-diferenciador del negocio según `investigacion/1.5` ("reparación compleja de placas",
-"me habían dicho en otro lugar que no tenía arreglo"). Es cálido contra los neutros
-fríos, así que además da firma sin romper la disciplina.
+La paleta deriva del **logotipo**, muestreado píxel a píxel con `sharp`
+(ver `investigacion/1.6-identidad-logo.md`): fondo negro puro, lettering plateado frío
+y el anillo espectral de la "o". El negro domina; el espectro aparece poco y siempre
+como firma.
 
 ## 2. Paleta con roles semánticos
 
-### Superficies
+### Superficies — negro puro, acabado mate
 | Token | Valor | Uso |
 |---|---|---|
-| `--surface-light` | `#f5f5f7` | Superficie clara por defecto |
-| `--surface-light-pure` | `#ffffff` | Tarjetas y realces sobre superficie clara |
-| `--surface-dark` | `#1d1d1f` | Superficie oscura de sección |
-| `--surface-black` | `#000000` | Lienzo del hero y del nav |
+| `--negro` | `#000000` | Lienzo de toda la página. Es el fondo exacto del logo. |
+| `--superficie-1` | `#060607` | Elevación mínima |
+| `--superficie-2` | `#0e0e10` | Tarjetas de producto |
+| `--superficie-3` | `#141417` | Estado hover/foco de tarjeta |
 
-**Regla:** ni negro ni blanco puro para superficies de contenido. Ese 2–3 % de
-diferencia es medible y es la mitad de la sensación premium (`investigacion/1.1`).
+**Por qué negro puro y no `#1d1d1f`:** la versión anterior usaba el gris oscuro de
+Apple y se leía *gris*, no negro. El logo está construido sobre `#000000` y cualquier
+otro fondo lo recuadra. Apple reserva el negro puro para sus secciones inmersivas de
+producto; acá toda la página lo es.
 
-### Texto — contrastes verificados con WCAG
-| Token | Valor | Sobre | Ratio | Nivel |
-|---|---|---|---|---|
-| `--text-primary` | `#1d1d1f` | `#f5f5f7` | **15,46:1** | AAA |
-| `--text-secondary` | `#6e6e73` | `#f5f5f7` | **4,66:1** | AA |
-| `--text-primary-dark` | `#f5f5f7` | `#1d1d1f` | **15,46:1** | AAA |
-| `--text-secondary-dark` | `#86868b` | `#1d1d1f` | **4,65:1** | AA |
-| `--text-tertiary-dark` | `#a1a1a6` | `#1d1d1f` | **6,54:1** | AA |
+### Texto — plateado, tomado del lettering del logo
+| Token | Valor | Contraste sobre negro | Nivel |
+|---|---|---|---|
+| `--texto` | `#f5f7fa` | **19,57:1** | AAA |
+| `--texto-alto` | `#c2ccd8` | **12,92:1** | AAA |
+| `--texto-medio` | `#8190a5` | **6,47:1** | AA — es el gris del "TECH" del logo |
+| `--texto-bajo` | `#6b7787` | **4,61:1** | AA, solo metadatos |
 
-### Acento — dos tokens según superficie
-| Token | Valor | Sobre | Ratio | Nivel |
-|---|---|---|---|---|
-| `--accent` | `#a65213` | `#f5f5f7` | **5,03:1** | AA |
-| `--accent` | `#a65213` | `#ffffff` | **5,47:1** | AA |
-| `--accent-on-dark` | `#e89a4d` | `#1d1d1f` | **7,34:1** | AA |
+### Espectro — el anillo de la "o", muestreado del logo
+`#f8b988` durazno · `#fba5ba` rosa · `#c853c3` magenta · `#6e41d9` violeta ·
+`#2054e8` azul · `#087bd5` cyan · `#1f8e7a` teal · `#30893b` verde ·
+`#9caf24` lima · `#fed86f` ámbar
 
-**Nunca cruzarlos.** `#a65213` sobre oscuro da 3,08:1 y no pasa AA; `#e89a4d` sobre
-claro da 2,11:1. Son dos tokens de un sistema, no dos tonos decorativos — el mismo
-patrón que Apple resuelve con `#0071e3` / `#2997ff`.
+**Regla de uso:** el espectro no es un color de relleno. Aparece en exactamente dos
+lugares: la línea que marca el servicio diferencial, y el propio logotipo. El acento
+operativo (estrellas, enlaces) es `--acento: #fed86f`, el ámbar del anillo, con
+**15,27:1** sobre negro.
 
-### Divisores
-`--hairline-light: rgba(0,0,0,.08)` · `--hairline-dark: rgba(255,255,255,.12)`
-
-**Un único acento.** Ningún otro color saturado entra al sistema. Toda señal de
-"clickeable" es el acento; toda jerarquía restante es tamaño y peso.
+Los tonos azul (`3,49:1`) y violeta (`3,42:1`) **no pasan AA para texto chico** sobre
+negro: quedan reservados a trazos decorativos.
 
 ## 3. Tipografía
 
@@ -171,7 +166,11 @@ Curva y duraciones medidas en el CSS de Apple (250ms es el valor dominante, 27 u
 
 ## 8. Guardrails — qué no hacer
 
-- **No** un segundo color de acento.
+- **No** alternar secciones claras y oscuras: la página es un continuo negro.
+- **No** resplandores radiales de fondo detrás del hero. El detector los marca como
+  `radial-spotlight-glow` y son un cliché de hero generado.
+- **No** usar el espectro como relleno o gradiente de texto: solo firma puntual.
+- **No** un segundo color de acento fuera del ámbar.
 - **No** sombras en tarjetas, botones ni texto.
 - **No** gradientes decorativos de fondo. La atmósfera viene de la fotografía.
 - **No** texto con gradiente.

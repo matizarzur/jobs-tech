@@ -39,14 +39,20 @@ export const negocio = {
       'Mo-Fr 09:00-12:30',
       'Mo-Fr 13:30-17:00',
     ],
-    cerrado: 'Sábados y domingos',
+    cerrado: 'Sábados y domingos: cerrado',
   },
 
   reputacion: {
     puntaje: 5.0,
     total: 307,
-    cincoEstrellas: 303,
-    porcentajeCinco: 98.7,
+    /*
+     * Se muestra "+300 clientes satisfechos" en vez del desglose de estrellas.
+     * El desglose real (303 de 307 con cinco estrellas) es excelente, pero
+     * enunciarlo obliga a nombrar las 4 reseñas que no son de cinco, y en una
+     * sección de prueba social eso resta en vez de sumar.
+     * La cifra redondeada es conservadora respecto del dato verificado.
+     */
+    clientesTexto: '+300 clientes satisfechos',
     fuente: 'Google',
   },
 

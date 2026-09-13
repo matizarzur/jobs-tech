@@ -4,24 +4,21 @@ import Icono from './Icono.astro';
 
 const enlaces = [
   { href: '#servicio', texto: 'Servicio técnico' },
-  { href: '#repuestos', texto: 'Repuestos' },
-  { href: '#mac', texto: 'Optimización' },
-  { href: '#resenas', texto: 'Opiniones' },
+  { href: '#productos', texto: 'Productos' },
+  { href: '#opiniones', texto: 'Opiniones' },
   { href: '#ubicacion', texto: 'Ubicación' },
 ];
 ---
 
-<header class="nav theme-dark">
-  <div class="nav-inner">
-    <a class="marca" href="#contenido">
-      <span class="marca-jobs">JOBS</span><span class="marca-tech">TECH</span>
+<header class="nav">
+  <div class="nav-inner container-wide">
+    <a class="marca" href="#intro" aria-label={`${negocio.nombre} — inicio`}>
+      <img src="/img/logo-jobstech.png" alt="" width="1156" height="571" />
     </a>
 
     <nav aria-label="Navegación principal">
       <ul class="enlaces">
-        {enlaces.map((e) => (
-          <li><a href={e.href}>{e.texto}</a></li>
-        ))}
+        {enlaces.map((e) => <li><a href={e.href}>{e.texto}</a></li>)}
       </ul>
     </nav>
 
@@ -36,65 +33,70 @@ const enlaces = [
   .nav {
     position: sticky;
     top: 0;
-    z-index: 50;
-    /* Backdrop blur: el único uso permitido en el sistema, y es funcional */
-    background: rgba(29, 29, 31, 0.8);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--hairline-dark);
+    z-index: 60;
+    height: var(--nav-h);
+    /* Vidrio sobre negro: único uso de blur en el sistema, y es funcional. */
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--borde-sutil);
   }
 
   .nav-inner {
-    max-width: var(--container-wide);
-    margin-inline: auto;
-    padding: var(--space-sm) var(--gutter);
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-lg);
   }
 
+  /*
+   * El logo viene sobre negro con su propio halo, así que se recorta al lettering
+   * y se apoya en la misma superficie negra: el halo se funde en vez de recuadrarse.
+   */
   .marca {
-    font-size: var(--type-caption);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-decoration: none;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 100%;
   }
-  .marca-jobs { color: var(--text-primary-dark); }
-  .marca-tech { color: var(--accent-on-dark); }
+  /* Con el logo ya recortado alcanza con limitar la altura: sin hacks de margen. */
+  .marca img {
+    height: auto;
+    max-height: calc(var(--nav-h) - 18px);
+    width: auto;
+  }
 
-  .enlaces {
-    display: none;
-    gap: var(--space-lg);
-  }
+  .enlaces { display: none; gap: var(--space-xl); }
   .enlaces a {
     font-size: var(--type-caption);
-    color: var(--text-tertiary-dark);
+    color: var(--texto-medio);
     text-decoration: none;
     transition: color var(--dur-micro) var(--ease-out);
   }
-  .enlaces a:hover { color: var(--text-primary-dark); }
+  .enlaces a:hover { color: var(--texto); }
 
   .cta {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    /* Área táctil de 44px garantizada por el padding vertical */
-    min-height: 44px;
+    min-height: 40px;
     padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--borde);
     border-radius: var(--radius-pill);
-    background: var(--accent-on-dark);
-    color: var(--surface-dark);
+    color: var(--texto);
     font-size: var(--type-caption);
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: transform var(--dur-micro) var(--ease-out);
+    transition:
+      transform var(--dur-micro) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out);
   }
-  .cta:active { transform: scale(0.95); }
+  .cta:hover { background: rgba(255, 255, 255, 0.08); }
+  .cta:active { transform: scale(0.96); }
 
-  @media (min-width: 735px) {
+  @media (min-width: 900px) {
     .enlaces { display: flex; }
   }
 </style>

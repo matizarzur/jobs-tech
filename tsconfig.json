@@ -9,8 +9,8 @@
   ],
   "compilerOptions": {
     "types": [
-      "@webgpu/types",
-      "astro/client"
+      "astro/client",
+      "node"
     ]
   }
 }

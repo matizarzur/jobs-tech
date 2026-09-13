@@ -120,3 +120,59 @@ elimina JavaScript y una clase entera de fallos.
 
 **Nota:** `investigacion/1.3` quedó anotado con la reversión para que la investigación
 no contradiga al código.
+
+---
+
+## D-006 — Paleta derivada del logo, con negro puro
+**Fecha:** 2026-09-13 · **Estado:** aplicada (reemplaza a D-001 en lo cromático)
+
+**Contexto.** El cliente señaló que la paleta anterior estaba "totalmente errónea": el
+`#1d1d1f` de Apple se leía gris, no negro, y el acento cobre no tenía respaldo en la
+identidad real de la marca.
+
+**Decisión.** Muestrear el logotipo con `sharp` y construir la paleta desde ahí:
+`#000000` de fondo, plateados `#f5f7fa` → `#8190a5` del lettering, y el anillo
+espectral de la "o" como firma. Acento operativo `#fed86f`.
+
+**Por qué.** El cobre era una deducción mía a partir del oficio (soldadura de placas);
+el espectro es la identidad que la marca ya tiene. Entre inventar un acento coherente
+y usar el que el cliente ya eligió, gana el segundo. Además el logo está construido
+sobre negro puro: cualquier otro fondo lo recuadra visiblemente.
+
+---
+
+## D-007 — Página de superficie única, sin alternancia de temas
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Contexto.** La versión anterior alternaba secciones claras y oscuras, siguiendo el
+ritmo de las páginas de producto de Apple. El cliente pidió explícitamente que la
+página fuera armoniosa y no cambiara de color en cada sección.
+
+**Decisión.** Toda la página sobre `#000000`. El ritmo lo dan el espaciado, la
+tipografía y la elevación mínima de las tarjetas (`#0e0e10`).
+
+**Por qué.** La alternancia de Apple funciona cuando cada bloque es una escena de
+producto fotografiada. Sin ese material, alternar claro y oscuro solo produce cortes
+arbitrarios. Un continuo negro además hace que las fotos con fondo recortado floten,
+que es el efecto premium buscado.
+
+---
+
+## D-008 — Recorte de fondo por inundación para las fotos de producto
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Contexto.** Siete de las ocho fotos de producto vinieron sobre fondo blanco de
+estudio y una sobre negro opaco. Sobre una página negra, el blanco cantaba.
+
+**Decisión.** `scripts/recortar-fondo.mjs`: relleno por inundación desde los bordes,
+des-premultiplicado del borde y recorte del aire sobrante.
+
+**Por qué inundación y no umbral de luminancia.** Los productos Apple son plateados y
+blancos: un umbral global volvía transparente el cuerpo de un MacBook. El relleno
+parte del perímetro y solo alcanza el fondo conectado, así que los blancos interiores
+quedan intactos. El des-premultiplicado evita el halo blanco que deja el antialias al
+componer sobre negro.
+
+**Casos especiales documentados en el script:** los AirPods (cuerpo blanco puro que
+toca el fondo) usan tolerancia 4 más filtro de mediana contra el ruido JPEG; el Apple
+Watch se recorta contra negro en vez de blanco.

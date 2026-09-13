@@ -3,110 +3,140 @@ import { negocio } from '../data/negocio';
 import Icono from './Icono.astro';
 
 const { direccion, contacto, horarios } = negocio;
-const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${direccion.calle}, ${direccion.ciudad}`,
-)}`;
+
+const consultaMapa = `${direccion.calle}, ${direccion.ciudad}, Argentina`;
+const enlaceMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consultaMapa)}`;
+/*
+ * Embed sin API key. Se usa el host maps.google.com: verificado que el documento
+ * final responde 200 sin x-frame-options ni frame-ancestors, o sea que se puede
+ * embeber. (La variante www.google.com/maps devuelve el mismo documento, pero el
+ * 301 intermedio trae X-Frame-Options: SAMEORIGIN y confunde a los verificadores.)
+ */
+const embedMapa = `https://maps.google.com/maps?q=${encodeURIComponent(consultaMapa)}&hl=es&z=17&output=embed`;
 ---
 
-<section class="ubicacion theme-dark" id="ubicacion">
+<section class="ubicacion section" id="ubicacion">
   <div class="container">
-    <div class="par">
-      <div class="reveal">
-        <h2>Estamos en Mendoza.</h2>
-        <p class="bajada">
-          Traé tu equipo al local, o escribinos antes para contarnos qué le pasa.
-        </p>
+    <div class="encabezado">
+      <h2 class="reveal">Estamos en Mendoza.</h2>
+      <p class="bajada reveal">
+        Traé tu equipo al local, o escribinos antes para contarnos qué le pasa.
+      </p>
+    </div>
 
-        <a class="btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
+    <div class="par">
+      <div class="mapa reveal">
+        <iframe
+          src={embedMapa}
+          title={`Mapa de ubicación de ${negocio.nombre} en ${direccion.calle}, ${direccion.ciudad}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="datos reveal">
+        <dl>
+          <div class="dato">
+            <dt><Icono nombre="pin" tamano={18} /><span>Dirección</span></dt>
+            <dd>
+              <a href={enlaceMapa} target="_blank" rel="noopener">{direccion.calle}</a>
+              <span class="sec">{direccion.referencia} · {direccion.ciudad}</span>
+            </dd>
+          </div>
+
+          <div class="dato">
+            <dt><Icono nombre="reloj" tamano={18} /><span>Horarios</span></dt>
+            <dd>
+              {horarios.resumen}
+              <span class="sec tnum">{horarios.tramos.join(' y ')}</span>
+              <span class="sec">{horarios.cerrado}</span>
+            </dd>
+          </div>
+
+          <div class="dato">
+            <dt><Icono nombre="telefono" tamano={18} /><span>Teléfono</span></dt>
+            <dd><a class="tnum" href={`tel:${contacto.telefonoE164}`}>{contacto.telefono}</a></dd>
+          </div>
+
+          <div class="dato">
+            <dt><Icono nombre="accesible" tamano={18} /><span>Accesibilidad</span></dt>
+            <dd><span class="sec">Entrada accesible para sillas de ruedas</span></dd>
+          </div>
+        </dl>
+
+        <a class="btn btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
           <Icono nombre="whatsapp" tamano={20} />
           <span>Escribinos por WhatsApp</span>
         </a>
       </div>
-
-      <dl class="datos reveal">
-        <div class="dato">
-          <dt><Icono nombre="pin" tamano={18} /><span>Dirección</span></dt>
-          <dd>
-            <a href={mapa} target="_blank" rel="noopener">{direccion.calle}</a><br />
-            <span class="sec">{direccion.referencia} · {direccion.ciudad}</span>
-          </dd>
-        </div>
-
-        <div class="dato">
-          <dt><Icono nombre="reloj" tamano={18} /><span>Horarios</span></dt>
-          <dd>
-            {horarios.resumen}<br />
-            <span class="sec tnum">{horarios.tramos.join(' y ')}</span><br />
-            <span class="sec">{horarios.cerrado}</span>
-          </dd>
-        </div>
-
-        <div class="dato">
-          <dt><Icono nombre="telefono" tamano={18} /><span>Teléfono</span></dt>
-          <dd><a class="tnum" href={`tel:${contacto.telefonoE164}`}>{contacto.telefono}</a></dd>
-        </div>
-
-        <div class="dato">
-          <dt><Icono nombre="accesible" tamano={18} /><span>Accesibilidad</span></dt>
-          <dd><span class="sec">Entrada accesible para sillas de ruedas</span></dd>
-        </div>
-      </dl>
     </div>
   </div>
 </section>
 
 <style>
-  .ubicacion { padding-block: var(--space-section); }
-
-  .par { display: grid; gap: var(--space-2xl); }
-
-  h2 { color: var(--text-primary-dark); max-width: 16ch; }
+  .encabezado { max-width: 36ch; }
   .bajada {
-    margin-top: var(--space-lg);
+    margin-top: var(--space-md);
     font-size: var(--type-lead);
-    color: var(--text-tertiary-dark);
-    max-width: 34ch;
+    color: var(--texto-medio);
   }
 
-  .btn-primario {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    min-height: 44px;
-    margin-top: var(--space-xl);
-    padding: var(--space-sm) var(--space-lg);
-    border-radius: var(--radius-pill);
-    background: var(--accent-on-dark);
-    color: var(--surface-dark);
-    font-weight: 600;
-    text-decoration: none;
-    transition: transform var(--dur-micro) var(--ease-out),
-                background-color var(--dur-micro) var(--ease-out);
+  .par {
+    display: grid;
+    gap: var(--space-2xl);
+    margin-top: var(--space-2xl);
   }
-  .btn-primario:hover { background: #f0a860; }
-  .btn-primario:active { transform: scale(0.95); }
 
-  .datos { margin: 0; display: grid; gap: var(--space-lg); }
-  .dato { padding-top: var(--space-md); border-top: 1px solid var(--hairline-dark); }
+  /* Rectángulo del mapa: el único elemento con marco de la sección. */
+  .mapa {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: var(--radius-lg);
+    background: var(--superficie-2);
+  }
+  .mapa iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    /*
+     * Google Maps solo sirve el embed en claro. Se lo integra a la página oscura
+     * invirtiendo y rotando el tono: queda un mapa oscuro coherente con el resto,
+     * sin romper la legibilidad de las etiquetas.
+     */
+    filter: invert(0.92) hue-rotate(180deg) saturate(0.75) brightness(0.95) contrast(1.05);
+  }
+
+  .datos { display: flex; flex-direction: column; gap: var(--space-xl); }
+  dl { margin: 0; display: grid; gap: var(--space-lg); }
+  .dato { padding-top: var(--space-md); border-top: 1px solid var(--borde-sutil); }
 
   dt {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
     font-size: var(--type-caption);
-    color: var(--text-secondary-dark);
+    color: var(--texto-bajo);
   }
   dd {
     margin: var(--space-xs) 0 0;
-    color: var(--text-primary-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--texto);
   }
-  dd a { color: var(--accent-on-dark); }
-  .sec { color: var(--text-secondary-dark); }
+  dd a { color: var(--acento); }
+  .sec { color: var(--texto-medio); }
+
+  .btn { align-self: flex-start; }
 
   @media (min-width: 735px) {
-    .datos { grid-template-columns: 1fr 1fr; gap: var(--space-lg) var(--space-xl); }
+    dl { grid-template-columns: 1fr 1fr; gap: var(--space-lg) var(--space-xl); }
   }
   @media (min-width: 1069px) {
-    .par { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-3xl); }
+    .par { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: start; }
+    dl { grid-template-columns: 1fr; }
   }
 </style>

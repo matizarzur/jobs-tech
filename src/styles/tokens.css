@@ -1,50 +1,74 @@
 /*
  * Tokens del sistema de diseño de JOBS TECH.
- * Todos los valores derivan de docs/design-system.md, que a su vez deriva de las
- * mediciones documentadas en docs/investigacion/1.1-estetica-apple.md.
- * No introducir valores nuevos acá sin actualizar esos documentos.
+ *
+ * La paleta deriva del logo, muestreado píxel a píxel (ver docs/design-system.md §2):
+ * fondo negro puro, lettering plateado frío y el anillo espectral de la "o".
+ * El negro domina; el espectro aparece poco y siempre como firma, nunca como relleno.
+ *
+ * Contrastes WCAG verificados por cálculo. No introducir valores nuevos acá sin
+ * actualizar docs/design-system.md.
  */
 
 :root {
-  /* Superficies — ni negro ni blanco puro para contenido */
-  --surface-light: #f5f5f7;
-  --surface-light-pure: #ffffff;
-  --surface-dark: #1d1d1f;
-  --surface-black: #000000;
+  /* --- Superficies. Negro puro dominante, acabado mate. --- */
+  --negro: #000000;          /* lienzo de la página y del logo */
+  --superficie-1: #060607;   /* elevación mínima: nav, bloques */
+  --superficie-2: #0e0e10;   /* elevación media: tarjetas de producto */
+  --superficie-3: #141417;   /* elevación alta: estados hover */
 
-  /* Texto — ratios WCAG verificados en design-system.md §2 */
-  --text-primary: #1d1d1f;        /* 15,46:1 sobre --surface-light */
-  --text-secondary: #6e6e73;      /*  4,66:1 sobre --surface-light */
-  --text-primary-dark: #f5f5f7;   /* 15,46:1 sobre --surface-dark  */
-  --text-secondary-dark: #86868b; /*  4,65:1 sobre --surface-dark  */
-  --text-tertiary-dark: #a1a1a6;  /*  6,54:1 sobre --surface-dark  */
+  /* --- Bordes: luz, no color. --- */
+  --borde-sutil: rgba(255, 255, 255, 0.08);
+  --borde: rgba(255, 255, 255, 0.14);
+  --borde-fuerte: rgba(255, 255, 255, 0.22);
 
-  /* Acento cobre — dos tokens según superficie. NUNCA cruzarlos. */
-  --accent: #a65213;              /*  5,03:1 sobre claro. 3,08:1 sobre oscuro → no usar ahí */
-  --accent-on-dark: #e89a4d;      /*  7,34:1 sobre oscuro. 2,11:1 sobre claro → no usar ahí */
+  /* --- Texto plateado, tomado del lettering del logo. --- */
+  --texto: #f5f7fa;          /* 19,57:1 sobre negro */
+  --texto-alto: #c2ccd8;     /* 12,92:1 */
+  --texto-medio: #8190a5;    /*  6,47:1 — es el gris del "TECH" del logo */
+  --texto-bajo: #6b7787;     /*  4,61:1 — mínimo AA, solo para metadatos */
 
-  /* Divisores */
-  --hairline-light: rgba(0, 0, 0, 0.08);
-  --hairline-dark: rgba(255, 255, 255, 0.12);
+  /* --- Espectro del anillo de la "o", muestreado del logo. --- */
+  --esp-durazno: #f8b988;
+  --esp-rosa: #fba5ba;
+  --esp-magenta: #c853c3;
+  --esp-violeta: #6e41d9;
+  --esp-azul: #2054e8;
+  --esp-cyan: #087bd5;
+  --esp-teal: #1f8e7a;
+  --esp-verde: #30893b;
+  --esp-lima: #9caf24;
+  --esp-ambar: #fed86f;
 
-  /* Tipografía */
+  /* El anillo completo, para el gesto de firma de la marca. */
+  --espectro: conic-gradient(
+    from 180deg,
+    var(--esp-ambar), var(--esp-lima), var(--esp-verde), var(--esp-teal),
+    var(--esp-cyan), var(--esp-azul), var(--esp-violeta), var(--esp-magenta),
+    var(--esp-rosa), var(--esp-durazno), var(--esp-ambar)
+  );
+
+  /* Acento operativo: ámbar del espectro. 15,27:1 sobre negro. */
+  --acento: #fed86f;
+  --estrella: #fed86f;
+
+  /* --- Tipografía --- */
   --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --tracking: -0.015em;
 
-  --type-display: clamp(2.5rem, 8vw, 6rem);
-  --type-h2: clamp(2rem, 5vw, 3.5rem);
-  --type-h3: clamp(1.375rem, 3vw, 1.75rem);
-  --type-lead: clamp(1.125rem, 2.5vw, 1.5rem);
+  --type-display: clamp(2.75rem, 7.5vw, 5.5rem);
+  --type-h2: clamp(2rem, 4.5vw, 3.25rem);
+  --type-h3: clamp(1.25rem, 2.4vw, 1.625rem);
+  --type-lead: clamp(1.0625rem, 2vw, 1.375rem);
   --type-body: 1.0625rem; /* 17px, no 16 */
   --type-caption: 0.875rem;
   --type-fine: 0.75rem;
 
-  /* Contenedores — medidos en el CSS de producción de Apple */
+  /* --- Contenedores, medidos en el CSS de producción de Apple --- */
   --container-text: 734px;
   --container-content: 1068px;
   --container-wide: 1440px;
 
-  /* Espaciado, base 8px (--space-md es 17px, acompaña la línea del cuerpo) */
+  /* --- Espaciado, base 8px --- */
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
@@ -53,22 +77,30 @@
   --space-xl: 32px;
   --space-2xl: 48px;
   --space-3xl: 64px;
-  --space-section: clamp(64px, 10vw, 120px);
+  --space-section: clamp(56px, 6.5vw, 96px);
   --gutter: clamp(20px, 5vw, 40px);
 
-  /* Formas */
-  --radius-sm: 6px;
-  --radius-md: 12px;
+  /* Altura del nav: el hero la descuenta para no quedar cortado bajo el pliegue. */
+  --nav-h: 60px;
+
+  /* --- Formas --- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
   --radius-lg: 22px;
   --radius-pill: 999px;
 
-  /* Movimiento — curva y duraciones medidas en Apple */
+  /* --- Movimiento: curvas y duraciones medidas en Apple --- */
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
   --dur-micro: 120ms;
   --dur-base: 250ms;
   --dur-slow: 400ms;
+  --dur-lento: 700ms;
 
-  /* La única sombra del sistema, y va sobre fotografía */
-  --shadow-product: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
+  /* Única sombra del sistema, y va sobre fotografía de producto. */
+  --sombra-producto: rgba(0, 0, 0, 0.55) 0 24px 60px;
+}
+
+@media (min-width: 735px) {
+  :root { --nav-h: 68px; }
 }

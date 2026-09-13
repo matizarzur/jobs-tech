@@ -4,17 +4,22 @@ import Icono from './Icono.astro';
 const anio = new Date().getFullYear();
 ---
 
-<footer class="footer theme-black">
+<footer class="footer">
   <div class="container">
     <div class="fila">
-      <span class="marca">
-        <span class="jobs">JOBS</span><span class="tech">TECH</span>
-      </span>
+      <img class="logo" src="/img/logo-jobstech.png" alt={negocio.nombre}
+           width="1156" height="571" loading="lazy" />
 
-      <a class="social" href={negocio.contacto.instagram} target="_blank" rel="noopener">
-        <Icono nombre="instagram" tamano={18} />
-        <span>{negocio.contacto.instagramUsuario}</span>
-      </a>
+      <div class="enlaces">
+        <a href={negocio.contacto.instagram} target="_blank" rel="noopener">
+          <Icono nombre="instagram" tamano={18} />
+          <span>{negocio.contacto.instagramUsuario}</span>
+        </a>
+        <a class="tnum" href={`tel:${negocio.contacto.telefonoE164}`}>
+          <Icono nombre="telefono" tamano={18} />
+          <span>{negocio.contacto.telefono}</span>
+        </a>
+      </div>
     </div>
 
     <p class="legal">
@@ -27,7 +32,7 @@ const anio = new Date().getFullYear();
 <style>
   .footer {
     padding-block: var(--space-2xl);
-    border-top: 1px solid var(--hairline-dark);
+    border-top: 1px solid var(--borde-sutil);
   }
 
   .fila {
@@ -35,32 +40,31 @@ const anio = new Date().getFullYear();
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-md);
+    gap: var(--space-lg);
   }
 
-  .marca {
-    font-size: var(--type-caption);
-    font-weight: 700;
-    letter-spacing: 0.06em;
+  /* Recorta el halo del logo para que no genere un rectángulo visible. */
+  .logo {
+    height: 42px;
+    width: auto;
   }
-  .jobs { color: var(--text-primary-dark); }
-  .tech { color: var(--accent-on-dark); }
 
-  .social {
+  .enlaces { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+  .enlaces a {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
     min-height: 44px;
     font-size: var(--type-caption);
-    color: var(--text-secondary-dark);
+    color: var(--texto-medio);
     text-decoration: none;
     transition: color var(--dur-micro) var(--ease-out);
   }
-  .social:hover { color: var(--text-primary-dark); }
+  .enlaces a:hover { color: var(--texto); }
 
   .legal {
     margin-top: var(--space-lg);
     font-size: var(--type-fine);
-    color: var(--text-secondary-dark);
+    color: var(--texto-bajo);
   }
 </style>

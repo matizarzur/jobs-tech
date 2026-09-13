@@ -1,0 +1,176 @@
+---
+import { negocio } from '../data/negocio';
+
+/*
+ * Catálogo mostrado en la landing.
+ *
+ * Las imágenes son las que cargó el cliente, con el fondo blanco recortado por
+ * scripts/recortar-fondo.mjs para que respiren sobre negro.
+ *
+ * Sin precios: no hay ninguno público (restricción §7 del brief). Cada producto
+ * deriva a WhatsApp para consultar disponibilidad.
+ */
+const productos = [
+  { nombre: 'MacBook Pro',   familia: 'Mac',        img: '/img/recortadas/macbookpro.png' },
+  { nombre: 'MacBook Air',   familia: 'Mac',        img: '/img/recortadas/macbookair.png' },
+  { nombre: 'MacBook',       familia: 'Mac',        img: '/img/recortadas/macbookneo.png' },
+  { nombre: 'iPhone 17',     familia: 'iPhone',     img: '/img/recortadas/iphone-17.png' },
+  { nombre: 'iPhone 16',     familia: 'iPhone',     img: '/img/recortadas/iphone-16.png' },
+  { nombre: 'Apple Watch Ultra', familia: 'Watch',  img: '/img/recortadas/watch-ultra.png' },
+  { nombre: 'AirPods Pro',   familia: 'Audio',      img: '/img/recortadas/airpods.png' },
+  { nombre: 'Accesorios',    familia: 'iPhone',     img: '/img/recortadas/iphone-accessories.png' },
+];
+
+const consulta = (nombre: string) =>
+  `${negocio.contacto.whatsapp}?text=${encodeURIComponent(`Hola! Quería consultar por ${nombre}.`)}`;
+---
+
+<section class="productos section" id="productos">
+  <!--
+    Velo de vidrio mate. Se activa cuando un producto toma foco o hover: difumina
+    todo lo que quedó debajo, y solo la tarjeta enfocada se eleva por encima.
+  -->
+  <div class="velo" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="encabezado">
+      <h2 class="reveal">Equipos y accesorios.</h2>
+      <p class="bajada reveal">
+        No solo reparamos. Comercializamos dispositivos y accesorios Apple,
+        disponibles en el local.
+      </p>
+    </div>
+
+    <ul class="grilla">
+      {productos.map((p) => (
+        <li class="producto reveal">
+          <a href={consulta(p.nombre)} target="_blank" rel="noopener">
+            <span class="imagen">
+              <img src={p.img} alt={p.nombre} loading="lazy" decoding="async" />
+            </span>
+            <span class="pie">
+              <span class="familia">{p.familia}</span>
+              <span class="nombre">{p.nombre}</span>
+              <span class="accion">Consultar</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .productos { position: relative; }
+
+  .encabezado { max-width: 40ch; }
+  .bajada {
+    margin-top: var(--space-md);
+    font-size: var(--type-lead);
+    color: var(--texto-medio);
+  }
+
+  .velo {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(16px) saturate(55%);
+    -webkit-backdrop-filter: blur(16px) saturate(55%);
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-top: var(--space-2xl);
+  }
+
+  .producto { position: relative; }
+
+  .producto a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+    background: var(--superficie-2);
+    border: 1px solid var(--borde-sutil);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out);
+  }
+
+  /*
+   * Los recortes quedan pegados al producto, así que cada uno tiene su propia
+   * proporción. Se acota alto Y ancho para que un iPhone vertical no domine la
+   * tarjeta frente a una MacBook apaisada: todos ocupan un volumen óptico parecido.
+   */
+  .imagen {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 5 / 4;
+    margin-bottom: var(--space-md);
+  }
+  .imagen img {
+    max-height: 88%;
+    max-width: 92%;
+    width: auto;
+    object-fit: contain;
+    transition: transform var(--dur-lento) var(--ease-out);
+  }
+
+  .pie { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
+  .familia {
+    font-size: var(--type-fine);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--texto-bajo);
+  }
+  .nombre { font-weight: 600; color: var(--texto); }
+  .accion {
+    margin-top: var(--space-xs);
+    font-size: var(--type-caption);
+    color: var(--texto-medio);
+    transition: color var(--dur-base) var(--ease-out);
+  }
+
+  /* --- Foco: la tarjeta se eleva sobre el velo y el resto queda difuminado --- */
+  .producto:focus-within {
+    z-index: 10;
+  }
+  .producto:focus-within a {
+    background: var(--superficie-3);
+    border-color: var(--borde-fuerte);
+  }
+  .productos:has(.producto:focus-within) .velo { opacity: 1; }
+
+  @media (hover: hover) {
+    .producto:hover { z-index: 10; }
+    .producto:hover a {
+      background: var(--superficie-3);
+      border-color: var(--borde-fuerte);
+      transform: translateY(-4px);
+    }
+    .producto:hover .imagen img { transform: scale(1.06); }
+    .producto:hover .accion { color: var(--acento); }
+    .productos:has(.producto:hover) .velo { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .producto:hover a { transform: none; }
+    .producto:hover .imagen img { transform: none; }
+  }
+
+  @media (min-width: 735px) {
+    .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+  }
+  @media (min-width: 1069px) {
+    .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

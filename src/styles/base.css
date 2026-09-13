@@ -27,6 +27,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* El nav es sticky: los saltos por ancla no deben quedar tapados. */
+  scroll-padding-top: var(--nav-h);
+  background: var(--negro);
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -34,15 +37,17 @@ html {
 
 body {
   margin: 0;
-  background: var(--surface-black);
-  color: var(--text-primary);
+  /* Una sola superficie para toda la página: negro puro, sin alternancia. */
+  background: var(--negro);
+  color: var(--texto);
   font-family: var(--font-sans);
   font-size: var(--type-body);
   font-weight: 400;
-  line-height: 1.47;
+  line-height: 1.5;
   letter-spacing: var(--tracking);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4 {
@@ -50,6 +55,7 @@ h1, h2, h3, h4 {
   font-weight: 600; /* 600, nunca 700 */
   letter-spacing: var(--tracking);
   text-wrap: balance;
+  color: var(--texto);
 }
 h1 { font-size: var(--type-display); line-height: 1.04; }
 h2 { font-size: var(--type-h2);      line-height: 1.07; }
@@ -57,41 +63,43 @@ h3 { font-size: var(--type-h3);      line-height: 1.2;  }
 
 p { margin: 0; text-wrap: pretty; }
 
-img, picture, svg, canvas { display: block; max-width: 100%; }
+img, picture, svg, canvas, video, iframe { display: block; max-width: 100%; }
 img { height: auto; }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
-button { font: inherit; letter-spacing: inherit; }
+button { font: inherit; letter-spacing: inherit; color: inherit; }
 
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* --- Superficies del navegador: lo que no se dibuja también lleva el diseño --- */
-::selection {
-  background: var(--accent);
-  color: #fff;
-}
-:root { caret-color: var(--accent); accent-color: var(--accent); }
+::selection { background: var(--acento); color: var(--negro); }
+:root { caret-color: var(--acento); accent-color: var(--acento); }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--acento);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
-.theme-dark :focus-visible { outline-color: var(--accent-on-dark); }
 
-/* Numerales tabulares en datos: el 5,0 / 307 y los horarios no deben bailar */
+::-webkit-scrollbar { width: 10px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--negro); }
+::-webkit-scrollbar-thumb {
+  background: #24242a;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--negro);
+}
+::-webkit-scrollbar-thumb:hover { background: #33333b; }
+
+/* Numerales tabulares donde los dígitos deben alinearse (horarios, cantidades) */
 .tnum { font-variant-numeric: tabular-nums; }
 
-/* --- Utilidades de layout --- */
+/* --- Layout --- */
 .container      { width: 100%; max-width: var(--container-content); margin-inline: auto; padding-inline: var(--gutter); }
+.container-wide { width: 100%; max-width: var(--container-wide);    margin-inline: auto; padding-inline: var(--gutter); }
 .container-text { width: 100%; max-width: var(--container-text);    margin-inline: auto; padding-inline: var(--gutter); }
 
-/* Secciones a sangre, sin radio, sin gap: el cambio de color es el divisor */
-.section { padding-block: var(--space-section); }
-.theme-light { background: var(--surface-light); color: var(--text-primary); }
-.theme-dark  { background: var(--surface-dark);  color: var(--text-primary-dark); }
-.theme-black { background: var(--surface-black); color: var(--text-primary-dark); }
+.section { padding-block: var(--space-section); position: relative; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px;
@@ -100,20 +108,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 /*
- * Revelado por scroll, invertido a prueba de fallos.
- *
- * Por defecto .reveal NO tiene estado inicial: el contenido se ve al 100 %.
- * El estado atenuado existe unicamente bajo .js-reveal, clase que agrega un script
- * inline en el <head>. Asi, si el JS no corre, si falla, o si el navegador no
- * dispara IntersectionObserver (caso real verificado en Chrome headless), el
- * contenido queda legible al 100 % en vez de congelado a media opacidad.
+ * Revelado por scroll, invertido a prueba de fallos: el estado atenuado solo existe
+ * bajo .js-reveal, que agrega un script inline en el <head>. Sin JS, con JS roto o
+ * con IntersectionObserver inerte, el contenido queda legible al 100 %.
  */
 .js-reveal .reveal {
-  opacity: 0.55;
-  transform: translateY(12px);
+  opacity: 0;
+  transform: translateY(16px);
   transition:
-    opacity var(--dur-slow) var(--ease-out),
-    transform var(--dur-slow) var(--ease-out);
+    opacity var(--dur-lento) var(--ease-out),
+    transform var(--dur-lento) var(--ease-out);
 }
 .js-reveal .reveal.is-in { opacity: 1; transform: none; }
 
@@ -125,3 +129,34 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --- Botones --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--type-body);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.btn:active { transform: scale(0.96); }
+
+.btn-primario { background: var(--texto); color: var(--negro); }
+.btn-primario:hover { background: #ffffff; }
+
+.btn-secundario {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+}
+.btn-secundario:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--borde-fuerte); }
