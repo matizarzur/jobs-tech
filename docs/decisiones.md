@@ -237,3 +237,36 @@ se estaban publicando los originales sin usar —incluido el video de referencia
 
 El WebP conserva el alfa de los recortes y funciona también como `mask-image`, que era
 el único uso que podía romperse; se verificó renderizado.
+
+---
+
+## D-011 — Publicación para revisión del cliente
+**Fecha:** 2026-09-13 · **Estado:** parcial, requiere una acción del usuario
+
+**Contexto.** Hacía falta un enlace para que el cliente final revise la landing.
+
+**Problema encontrado.** `astro preview` responde **403** a través de un túnel: Vite
+valida el encabezado `Host` y rechaza cualquier dominio que no conozca. Agregar
+`vite.preview.allowedHosts` no alcanzó.
+
+**Decisión.** Servir el build con `scripts/servir.mjs`, un servidor estático mínimo
+sin validación de host. El sitio es estático: no necesita Vite para mostrarse.
+
+**Limitación de ngrok gratuito.** Intercala una página de advertencia que menciona
+contraseñas y tarjetas de crédito antes de mostrar el sitio. Se verificó que solo se
+evita con la cabecera `ngrok-skip-browser-warning`, que el navegador del cliente no
+envía, o con cuenta paga. Para una demostración a un cliente, esa primera impresión es
+mala.
+
+**Camino elegido: deploy permanente.** El sitio son 672 KB de archivos estáticos.
+Queda preparado `npm run deploy` (Cloudflare Pages vía wrangler).
+**Pendiente del usuario:** `npx wrangler login` — es una autorización de cuenta y no
+corresponde que la haga el agente.
+
+**Hallazgo asociado.** Faltaba `public/img/og.jpg`: el layout la referenciaba pero no
+existía, así que el enlace compartido por WhatsApp no mostraba vista previa. Se generó
+con la misma composición del hero (logotipo centrado sobre negro, 1200×630, 39 KB).
+
+**Nota de configuración.** `astro.config.mjs` ahora toma la URL del sitio de
+`SITE_URL`, para que el canonical y las URLs de Open Graph apunten al dominio real del
+despliegue sin tocar código.
