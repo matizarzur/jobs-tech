@@ -49,7 +49,7 @@ const embedMapa = `https://maps.google.com/maps?q=${encodeURIComponent(consultaM
             <dt><Icono nombre="reloj" tamano={18} /><span>Horarios</span></dt>
             <dd>
               {horarios.resumen}
-              <span class="sec tnum">{horarios.tramos.join(' y ')}</span>
+              <span class="sec">{horarios.tramos.join(' y ')}</span>
               <span class="sec">{horarios.cerrado}</span>
             </dd>
           </div>
@@ -127,7 +127,16 @@ const embedMapa = `https://maps.google.com/maps?q=${encodeURIComponent(consultaM
     gap: 2px;
     color: var(--texto);
   }
-  dd a { color: var(--acento); }
+  /*
+   * Los enlaces de dirección y teléfono son objetivos táctiles: necesitan 44 px de
+   * alto. Medido en mobile daban 26 px.
+   */
+  dd a {
+    color: var(--acento);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .sec { color: var(--texto-medio); }
 
   .btn { align-self: flex-start; }

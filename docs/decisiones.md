@@ -471,3 +471,64 @@ acompañe cualquier tamaño: `left 20,415 %`, `top 24,419 %`, `width 21,212 %`.
 **Lección.** Recortar una región de una imagen compuesta es frágil cuando los
 elementos vecinos están a menor distancia que el propio elemento. Separar el elemento
 a su propio asset elimina la clase entera de problemas.
+
+---
+
+## D-016 — Auditoría de la vista móvil
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+Auditoría medida sobre 360×640, 390×844 y 430×932 con emulación táctil. Cinco
+defectos encontrados; ninguno se veía en el escritorio.
+
+### 1. Las fotos de producto reventaban su caja *(el más visible)*
+
+`aspect-ratio: 5/4` fijaba la caja, pero la imagen se acotaba con `max-height: 88%`, y
+**un porcentaje no resuelve contra una altura derivada de `aspect-ratio`**. El límite
+quedaba indefinido y las fotos verticales crecían a su tamaño natural.
+
+| Producto | Caja antes | Caja después |
+|---|---|---|
+| MacBook Pro | 133×106 | 133×106 |
+| **iPhone 17** | **133×221** | **133×106** |
+| iPhone 16 | 133×159 | 133×106 |
+| AirPods Pro | 133×160 | 133×106 |
+
+Las tarjetas saltaban de **243 px a 351 px** según la fila.
+
+**Corrección:** la imagen pasa a `position: absolute` con `inset: 0` y `object-fit:
+contain`. En posicionamiento absoluto el porcentaje se resuelve contra el bloque
+contenedor, que sí es definido. Resultado: **una sola altura de caja por viewport**.
+
+### 2. Nombres que envuelven descuadraban la fila
+
+"Apple Watch Ultra" ocupa dos líneas y arrastraba a su vecina. Se reserva el alto de
+dos líneas en `.nombre`.
+
+### 3. Objetivos táctiles por debajo de 44 px
+
+| Elemento | Antes | Después |
+|---|---|---|
+| CTA del nav | 130×**40** | 130×**44** |
+| Enlace de dirección | 350×**26** | 350×**44** |
+| Enlace de teléfono | 350×**26** | 350×**44** |
+
+### 4. Botones del hero desparejos
+
+`276×50` y `153×52`: distinto ancho y distinto alto. El alto difería porque solo el
+secundario tenía borde. Se le da al primario un borde transparente, y en pantallas
+angostas ambos se estiran al mismo ancho. Ahora: **300×52 los dos**.
+
+### 5. Horarios con cifra tabular
+
+`font-variant-numeric: tabular-nums` da a los dos puntos el ancho de un dígito, así que
+"9:00" se componía como "9 : 00". Mismo problema que ya había aparecido con la coma
+decimal (ver `iteraciones.md` v0.3). Se quita de los horarios.
+
+### Sin hallazgos
+
+Desborde horizontal, texto que desborda su caja, imágenes deformadas y el detector de
+anti-patrones: limpios en los cinco viewports probados.
+
+**Nota de método:** el bug de las fotos no aparece si se mira la página sin desplazar,
+porque son `loading="lazy"` y las cajas todavía están vacías. Hay que recorrer la
+página antes de medir.

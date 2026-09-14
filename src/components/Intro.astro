@@ -103,7 +103,8 @@ const { reputacion, contacto } = negocio;
   .marca-hero {
     display: grid;
     place-items: center;
-    width: min(86vw, 520px);
+    /* 78vw en vez de 86vw: a 390px de ancho el logo quedaba a 27 px de cada borde. */
+    width: min(78vw, 520px);
     /*
      * Se desvanece cuando el hero sale de pantalla. La variable la escribe
      * scripts/anillo.ts sobre este contenedor y no sobre el logo, porque la
@@ -173,6 +174,14 @@ const { reputacion, contacto } = negocio;
     justify-content: center;
     gap: var(--space-sm);
     margin-top: var(--space-xs);
+  }
+
+  /*
+   * En pantallas angostas los botones se apilan, y con anchos distintos la pila
+   * quedaba desalineada. Acá ocupan el mismo ancho.
+   */
+  @media (max-width: 520px) {
+    .acciones { flex-direction: column; align-items: stretch; width: min(100%, 300px); }
   }
 
   .social {

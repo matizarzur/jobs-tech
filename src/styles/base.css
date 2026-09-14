@@ -148,7 +148,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   gap: var(--space-xs);
   min-height: 48px;
   padding: var(--space-sm) var(--space-lg);
-  border: 0;
+  /*
+   * Borde transparente también en el primario: sin esto el secundario medía 2 px más
+   * de alto por su borde, y puestos uno al lado del otro no coincidían.
+   */
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-size: var(--type-body);
   font-weight: 600;
@@ -167,6 +171,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn-secundario {
   background: transparent;
   color: var(--texto);
-  border: 1px solid var(--borde);
+  border-color: var(--borde);
 }
 .btn-secundario:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--borde-fuerte); }

@@ -123,20 +123,37 @@ const consulta = (nombre: string) =>
   }
 
   /*
-   * Los recortes quedan pegados al producto, así que cada uno tiene su propia
-   * proporción. Se acota alto Y ancho para que un iPhone vertical no domine la
-   * tarjeta frente a una MacBook apaisada: todos ocupan un volumen óptico parecido.
+   * Caja de proporción fija para todos los productos.
+   *
+   * Antes la imagen se acotaba con `max-height: 88%`, que no resuelve contra una
+   * altura derivada de `aspect-ratio`: el porcentaje quedaba indefinido y las fotos
+   * verticales crecían a su tamaño natural reventando la caja. Medido en mobile: la
+   * caja daba 133x106 en las MacBook y 133x215 en el iPhone 17, y las tarjetas
+   * saltaban de 243 px a 351 px.
+   *
+   * Con medidas explícitas más `object-fit: contain`, la imagen siempre se ajusta
+   * dentro de la caja conservando su proporción, y todas las tarjetas miden igual.
    */
   .imagen {
-    display: grid;
-    place-items: center;
+    position: relative;
+    display: block;
     aspect-ratio: 5 / 4;
     margin-bottom: var(--space-md);
   }
+  /*
+   * La imagen va en posición absoluta y no en flujo. Es la única forma de que su
+   * alto quede acotado: un porcentaje sobre un contenedor cuya altura sale de
+   * `aspect-ratio` no resuelve, y la foto crecía a su tamaño natural. En absoluto,
+   * el porcentaje se resuelve contra el bloque contenedor, que sí es definido.
+   * El padding entra en el cálculo por `box-sizing: border-box`, y `object-fit`
+   * encuadra dentro de la caja de contenido.
+   */
   .imagen img {
-    max-height: 88%;
-    max-width: 92%;
-    width: auto;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-xs);
     object-fit: contain;
     transition: transform var(--dur-lento) var(--ease-out);
   }
@@ -148,7 +165,13 @@ const consulta = (nombre: string) =>
     letter-spacing: 0.08em;
     color: var(--texto-bajo);
   }
-  .nombre { font-weight: 600; color: var(--texto); }
+  /* Reserva dos líneas: así un nombre que envuelve no desalinea el resto de la fila. */
+  .nombre {
+    font-weight: 600;
+    color: var(--texto);
+    line-height: 1.25;
+    min-height: 2.5em;
+  }
   .accion {
     margin-top: var(--space-xs);
     font-size: var(--type-caption);
