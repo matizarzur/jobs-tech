@@ -46,13 +46,19 @@ const estrellas = [0, 1, 2, 3, 4];
     /*
      * Estado de partida: plegada sobre su propio eje y sin brillo.
      * Es el estado visible si el JS no corre, así que se lo compensa con
-     * .js-reveal más abajo: sin JS las estrellas se muestran completas.
+  /*
+   * `:global(.js-reveal)` es obligatorio: la clase vive en <html>, fuera del
+   * componente. Sin :global, Astro scopea también esa parte del selector
+   * (`.js-reveal[data-astro-cid-…]`) y como <html> no lleva el atributo, la regla
+   * no coincide nunca y la animación no corre.
+   */
+     * :global(.js-reveal) más abajo: sin JS las estrellas se muestran completas.
      */
     transform: scale(1);
     opacity: 1;
   }
 
-  .js-reveal .estrella {
+  :global(.js-reveal) .estrella {
     /* Son iconografía decorativa, no texto: acá el fundido no afecta legibilidad. */
     opacity: 0;
     transform: rotate(-120deg) scale(0.35);
@@ -62,12 +68,12 @@ const estrellas = [0, 1, 2, 3, 4];
     /* Cada estrella entra escalonada: el despliegue se lee de izquierda a derecha. */
     transition-delay: calc(var(--i) * 90ms);
   }
-  .js-reveal [data-estrellas].is-in .estrella {
+  :global(.js-reveal) [data-estrellas].is-in .estrella {
     opacity: 1;
     transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .js-reveal .estrella { opacity: 1; transform: none; transition: none; }
+    :global(.js-reveal) .estrella { opacity: 1; transform: none; transition: none; }
   }
 </style>

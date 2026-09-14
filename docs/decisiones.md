@@ -319,3 +319,61 @@ arrastran el problema de legibilidad.
 
 **Verificado:** detector limpio en 4 viewports, 0 % de texto oculto, rearme en ambos
 sentidos y 0 reinicios visibles en un recorrido completo.
+
+---
+
+## D-013 — Entrada del hero en cascada, y un bug de scoping que tenía muertas tres animaciones
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Pedido.** Más movimiento al abrir la página, y menos en el revelado por scroll.
+
+**Decisión.** Se separan los dos momentos:
+- **Entrada del hero:** animación propia en cascada (`.entra`), 46 px de recorrido,
+  900 ms, escalonada 110 ms entre titular, bajada, botones y prueba social. Corre una
+  sola vez, por CSS, sin depender del observador.
+- **Revelado por scroll:** se baja de 26 px / 700 ms a **13 px / 400 ms**.
+
+Se anima solo el desplazamiento, nunca la opacidad del texto: el titular es el
+contenido más importante de la página para búsqueda y no puede quedar invisible ni un
+instante (ver D-012).
+
+### El bug que apareció al medir
+
+La cascada no corría. Al inspeccionar el CSS compilado, el selector había quedado así:
+
+```
+.js-reveal[data-astro-cid-u43ozx4m] .entra[data-astro-cid-u43ozx4m]
+```
+
+Astro **scopea todas las partes** de un selector dentro del `<style>` de un componente.
+`.js-reveal` vive en `<html>`, que no lleva ese atributo, así que la regla no coincidía
+nunca.
+
+Revisando el resto del CSS compilado aparecieron **11 selectores rotos por lo mismo**, y
+no eran solo los nuevos:
+
+| Componente | Animación afectada |
+|---|---|
+| `Estrellas.astro` | El despliegue escalonado de las cinco estrellas |
+| `LogoAnimado.astro` | Entrada, refracción del anillo y destello especular |
+| `Intro.astro` | La cascada nueva |
+
+Es decir: **la animación de las estrellas y las tres capas del logotipo nunca se
+ejecutaron**. Se habían dado por verificadas mirando capturas, y esa verificación fue
+insuficiente: en imágenes fijas la diferencia era demasiado sutil para afirmar nada.
+
+**Corrección:** `:global(.js-reveal)` en los tres componentes.
+
+**Verificado midiendo estilos computados, no a ojo:**
+
+| Momento | Titular | Estrellas | Logo | Anillo | Destello |
+|---|---|---|---|---|---|
+| 150 ms | 46,0 px | opacidad 0, girando | opacidad 0 | — | 0 |
+| 400 ms | 29,5 px | opacidad 0,87 | opacidad 0,51 | — | 0 |
+| 900 ms | 1,4 px | opacidad 1 | opacidad 0,96 | — | 0 |
+| 3 s | 0 | 1 | 1 | `hue-rotate(29°)` | 0 |
+| 11 s | 0 | 1 | 1 | `hue-rotate(149°)` | 0 |
+| 11,8 s | 0 | 1 | 1 | `hue-rotate(161°)` | **1** |
+
+**Lección de método:** una animación no se da por verificada con capturas fijas. Si el
+efecto es sutil, hay que leer los estilos computados a lo largo del tiempo.

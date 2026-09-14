@@ -125,8 +125,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
  * Es además lo que pide el craft-floor: revelar desde un estado ya visible.
  */
 .js-reveal .reveal {
-  transform: translateY(26px);
-  transition: transform var(--dur-lento) var(--ease-out);
+  /* Sutil a propósito: el momento de presentación es la entrada del hero, no esto. */
+  transform: translateY(13px);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 .js-reveal .reveal.is-in { transform: none; }
 

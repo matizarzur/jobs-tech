@@ -45,14 +45,14 @@ const { reputacion, contacto } = negocio;
       )}
     </div>
 
-    <h1 class="reveal">Reparamos lo que otros no.</h1>
+    <h1 class="entra" style="--orden:1">Reparamos lo que otros no.</h1>
 
-    <p class="bajada reveal">
+    <p class="bajada entra" style="--orden:2">
       Servicio técnico Apple en Mendoza. Especialistas en Mac, iPhone y iPad,
       con reparación a nivel placa.
     </p>
 
-    <div class="acciones reveal">
+    <div class="acciones entra" style="--orden:3">
       <a class="btn btn-primario" href={contacto.whatsapp} target="_blank" rel="noopener">
         <Icono nombre="whatsapp" tamano={20} />
         <span>Escribinos por WhatsApp</span>
@@ -60,7 +60,7 @@ const { reputacion, contacto } = negocio;
       <a class="btn btn-secundario" href="#servicio">Ver servicios</a>
     </div>
 
-    <div class="social">
+    <div class="social entra" style="--orden:4">
       <Estrellas tamano={22} etiqueta={`${reputacion.puntaje} de 5 estrellas en Google`} />
       <p class="social-texto">
         <strong>{reputacion.clientesTexto}</strong>
@@ -104,6 +104,36 @@ const { reputacion, contacto } = negocio;
     display: grid;
     place-items: center;
     width: min(86vw, 520px);
+  }
+
+  /*
+   * Entrada del hero, en cascada.
+   *
+   * Ocurre una sola vez, al abrir. Es más marcada que el revelado por scroll —más
+   * recorrido y escalonada— porque es el único momento en que la página se presenta.
+   *
+   * Se anima solo el desplazamiento, nunca la opacidad: el titular es el texto más
+   * importante de la página para búsqueda y no puede quedar invisible ni un instante.
+   * La cascada es la que aporta la sensación de movimiento, no el fundido.
+   */
+  @keyframes entra-hero {
+    from { transform: translateY(46px); }
+    to   { transform: none; }
+  }
+
+  /*
+   * `:global(.js-reveal)` es obligatorio: la clase vive en <html>, fuera del
+   * componente. Sin :global, Astro scopea también esa parte del selector
+   * (`.js-reveal[data-astro-cid-…]`) y como <html> no lleva el atributo, la regla
+   * no coincide nunca y la animación no corre.
+   */
+  :global(.js-reveal) .entra {
+    animation: entra-hero 900ms var(--ease-out) both;
+    animation-delay: calc(var(--orden, 1) * 110ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js-reveal) .entra { animation: none; }
   }
   .logo-video {
     width: auto;

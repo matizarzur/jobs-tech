@@ -73,7 +73,9 @@ await enviar('Emulation.setDeviceMetricsOverride', {
 });
 
 await enviar('Page.navigate', { url });
-await esperar(5000);
+// Con --delay se apunta a un instante exacto desde la navegación; sin él se da
+// tiempo a que carguen fuentes, imágenes y iframes externos.
+await esperar(demora ? 0 : 5000);
 
 // Recorre la página para disparar los IntersectionObserver del revelado.
 if (!demora) await enviar('Runtime.evaluate', {

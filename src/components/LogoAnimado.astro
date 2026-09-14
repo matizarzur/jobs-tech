@@ -118,12 +118,18 @@ const { class: clase = '' } = Astro.props;
     100%     { background-position: -65% 0; opacity: 0; }
   }
 
-  .js-reveal .logo-animado { animation: entrada 1100ms var(--ease-out) both; }
-  .js-reveal .anillo {
+  /*
+   * `:global(.js-reveal)` es obligatorio: la clase vive en <html>, fuera del
+   * componente. Sin :global, Astro scopea también esa parte del selector
+   * (`.js-reveal[data-astro-cid-…]`) y como <html> no lleva el atributo, la regla
+   * no coincide nunca y la animación no corre.
+   */
+  :global(.js-reveal) .logo-animado { animation: entrada 1100ms var(--ease-out) both; }
+  :global(.js-reveal) .anillo {
     animation: refraccion 24s linear infinite;
     animation-delay: 900ms;
   }
-  .js-reveal .destello {
+  :global(.js-reveal) .destello {
     animation: barrido 12s var(--ease-in-out) infinite;
     animation-delay: 1400ms;
   }
@@ -131,9 +137,9 @@ const { class: clase = '' } = Astro.props;
   /* Sin JS el logo se ve completo y quieto: la animación no es condición
      para que la marca se lea. */
   @media (prefers-reduced-motion: reduce) {
-    .js-reveal .logo-animado,
-    .js-reveal .anillo,
-    .js-reveal .destello { animation: none; }
+    :global(.js-reveal) .logo-animado,
+    :global(.js-reveal) .anillo,
+    :global(.js-reveal) .destello { animation: none; }
     .destello { opacity: 0; }
   }
 </style>
