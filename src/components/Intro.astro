@@ -104,6 +104,12 @@ const { reputacion, contacto } = negocio;
     display: grid;
     place-items: center;
     width: min(86vw, 520px);
+    /*
+     * Se desvanece cuando el hero sale de pantalla. La variable la escribe
+     * scripts/anillo.ts sobre este contenedor y no sobre el logo, porque la
+     * animación de entrada del logo deja fijada su opacidad con `fill: both`.
+     */
+    opacity: var(--salida, 1);
   }
 
   /*

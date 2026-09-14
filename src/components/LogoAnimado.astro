@@ -9,9 +9,9 @@
  *
  * No se redibuja el logotipo. Se anima el asset real en tres capas:
  *   1. base     — el logo, intacto.
- *   2. anillo   — una copia recortada con clip-path al anillo de la "o", a la que se
- *                 le rota el tono muy lento. El lettering es blanco puro, así que
- *                 aunque el recorte roce letras vecinas, hue-rotate no las altera.
+ *   2. anillo   — una copia recortada con clip-path al anillo de la "o", que GIRA a
+ *                 medida que se desciende, conservando la paleta original de la marca
+ *                 (no se altera el tono). Ver scripts/anillo.ts.
  *   3. destello — un barrido especular recortado con la silueta del propio logo,
  *                 como luz pasando sobre vidrio.
  *
@@ -24,7 +24,7 @@ interface Props {
 const { class: clase = '' } = Astro.props;
 ---
 
-<div class={`logo-animado ${clase}`}>
+<div class={`logo-animado ${clase}`} data-logo-animado>
   <img
     class="capa base"
     src="/img/logo.webp"
@@ -67,6 +67,14 @@ const { class: clase = '' } = Astro.props;
        sqrt((ancho² + alto²) / 2), de ahí el 17,8 %. */
     clip-path: circle(17.8% at 28.9% 54.9%);
     pointer-events: none;
+    /*
+     * El giro se aplica sobre el centro del propio anillo. Como un anillo es
+     * rotacionalmente simétrico, se mapea sobre sí mismo: el recorte queda alineado
+     * y solo se ve girar el color. La rotación la escribe scripts/anillo.ts.
+     */
+    transform-origin: 28.9% 54.9%;
+    transform: rotate(var(--giro, 0deg));
+    will-change: transform;
   }
 
   /*
@@ -105,11 +113,6 @@ const { class: clase = '' } = Astro.props;
     to   { opacity: 1; transform: none;         filter: none; }
   }
 
-  @keyframes refraccion {
-    from { filter: hue-rotate(0deg); }
-    to   { filter: hue-rotate(360deg); }
-  }
-
   /* Raro y perceptible: pasa una vez cada 12 s y se nota cuando pasa. */
   @keyframes barrido {
     0%,  80% { background-position: 165% 0; opacity: 0; }
@@ -125,10 +128,6 @@ const { class: clase = '' } = Astro.props;
    * no coincide nunca y la animación no corre.
    */
   :global(.js-reveal) .logo-animado { animation: entrada 1100ms var(--ease-out) both; }
-  :global(.js-reveal) .anillo {
-    animation: refraccion 24s linear infinite;
-    animation-delay: 900ms;
-  }
   :global(.js-reveal) .destello {
     animation: barrido 12s var(--ease-in-out) infinite;
     animation-delay: 1400ms;
@@ -138,8 +137,8 @@ const { class: clase = '' } = Astro.props;
      para que la marca se lea. */
   @media (prefers-reduced-motion: reduce) {
     :global(.js-reveal) .logo-animado,
-    :global(.js-reveal) .anillo,
     :global(.js-reveal) .destello { animation: none; }
+    .anillo { transform: none; }
     .destello { opacity: 0; }
   }
 </style>

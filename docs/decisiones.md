@@ -377,3 +377,52 @@ insuficiente: en imágenes fijas la diferencia era demasiado sutil para afirmar 
 
 **Lección de método:** una animación no se da por verificada con capturas fijas. Si el
 efecto es sutil, hay que leer los estilos computados a lo largo del tiempo.
+
+---
+
+## D-014 — El anillo gira con el scroll en vez de cambiar de tono
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Pedido.** Que el anillo de la "o" gire a medida que se desciende, hasta desaparecer,
+conservando la paleta original de la marca.
+
+**Decisión.** Se elimina la rotación de tono (`hue-rotate`) y se reemplaza por una
+rotación geométrica atada al scroll: una vuelta completa mientras el hero sale de
+pantalla, más un desvanecido del logotipo sobre el último 45 % del recorrido.
+
+El filtro quedó en `none`, así que **los colores son exactamente los del logotipo**.
+Antes el tono se desplazaba y la marca se veía con colores que no son los suyos.
+
+### Por qué rotar no rompe el recorte
+
+La capa del anillo es una copia del logo recortada con `clip-path: circle()` centrado
+en la "o". Si se rotara sobre el centro de la imagen, el anillo saldría del recorte. Se
+rota con `transform-origin` en el centro del propio anillo (28,9 % / 54,9 %, medido):
+como un anillo es rotacionalmente simétrico **se mapea sobre sí mismo**, el recorte
+queda alineado y solo se ve girar el color.
+
+### Por qué JavaScript y no `animation-timeline` de CSS
+
+Las animaciones por scroll declarativas de CSS no tienen soporte parejo en el parque de
+equipos de este público —usuarios de Apple, muchos con equipos viejos, ver
+`investigacion/1.3`—. El módulo son unas pocas líneas, corre dentro de
+`requestAnimationFrame` y solo escucha mientras el hero está a la vista.
+
+### Un detalle que costó una iteración
+
+El desvanecido no se aplicaba. La animación de entrada del logo usa `fill: both`, así
+que al terminar deja fijada `opacity: 1`, y **una animación gana sobre una declaración
+normal**: puesta la opacidad sobre el mismo elemento, nunca tomaba efecto. Se resolvió
+escribiendo las variables en el contenedor `.marca-hero`, donde no hay animación que
+compita; `--giro` igual llega al anillo por herencia.
+
+**Verificado midiendo estilos computados:**
+
+| scrollY | `--giro` | opacidad del logo | filtro |
+|---|---|---|---|
+| 0 | 0° | 1,000 | `none` |
+| 150 | 64,9° | 1,000 | `none` |
+| 350 | 151,4° | 1,000 | `none` |
+| 550 | 238,0° | 0,847 | `none` |
+| 700 | 302,9° | 0,285 | `none` |
+| 850 | 360,0° | 0,000 | `none` |
