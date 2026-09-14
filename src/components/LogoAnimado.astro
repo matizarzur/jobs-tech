@@ -9,9 +9,18 @@
  *
  * No se redibuja el logotipo. Se anima el asset real en tres capas:
  *   1. base     — el logo, intacto.
- *   2. anillo   — una copia recortada con clip-path al anillo de la "o", que GIRA a
- *                 medida que se desciende, conservando la paleta original de la marca
- *                 (no se altera el tono). Ver scripts/anillo.ts.
+ *   2. anillo   — un asset propio que contiene ÚNICAMENTE el anillo de la "o", y que
+ *                 GIRA a medida que se desciende, conservando la paleta original de la
+ *                 marca. Ver scripts/anillo.ts.
+ *
+ *                 Antes era una copia del logotipo recortada con clip-path. Se midió
+ *                 que el trazo de la "J" está a 74 px del centro del anillo y el
+ *                 anillo llega a ~80 px: se solapan radialmente, así que ningún
+ *                 círculo podía contener el anillo sin tomar la letra. Al girar,
+ *                 arrastraba pedazos de la "J" y la "b" hacia adentro.
+ *                 Con un asset que solo tiene el anillo, girar es seguro por
+ *                 construcción. Lo genera scripts/extraer-anillo.mjs, junto con la
+ *                 base de alfa complementario, para que no haya dos anillos dibujados.
  *   3. destello — un barrido especular recortado con la silueta del propio logo,
  *                 como luz pasando sobre vidrio.
  *
@@ -27,19 +36,20 @@ const { class: clase = '' } = Astro.props;
 <div class={`logo-animado ${clase}`} data-logo-animado>
   <img
     class="capa base"
-    src="/img/logo.webp"
+    src="/img/logo-base.webp"
     alt="JOBS TECH, servicio técnico Apple"
     width="627"
     height="172"
     fetchpriority="high"
   />
   <img
-    class="capa anillo"
-    src="/img/logo.webp"
+    class="anillo"
+    src="/img/anillo.webp"
     alt=""
     aria-hidden="true"
-    width="627"
-    height="172"
+    width="133"
+    height="133"
+    fetchpriority="high"
   />
   <span class="destello" aria-hidden="true"></span>
 </div>
@@ -60,19 +70,18 @@ const { class: clase = '' } = Astro.props;
     object-fit: contain;
   }
 
+  /*
+   * Colocación medida por scripts/extraer-anillo.mjs, en % del logotipo, para que
+   * acompañe cualquier tamaño. El asset ya está centrado en el anillo, así que gira
+   * sobre su propio centro sin necesidad de transform-origin.
+   */
   .anillo {
     position: absolute;
-    inset: 0;
-    /* Solo el anillo de la "o". El porcentaje del radio se resuelve contra
-       sqrt((ancho² + alto²) / 2), de ahí el 17,8 %. */
-    clip-path: circle(17.8% at 28.9% 54.9%);
+    left: 20.415%;
+    top: 24.419%;
+    width: 21.212%;
+    height: auto;
     pointer-events: none;
-    /*
-     * El giro se aplica sobre el centro del propio anillo. Como un anillo es
-     * rotacionalmente simétrico, se mapea sobre sí mismo: el recorte queda alineado
-     * y solo se ve girar el color. La rotación la escribe scripts/anillo.ts.
-     */
-    transform-origin: 28.9% 54.9%;
     transform: rotate(var(--giro, 0deg));
     will-change: transform;
   }

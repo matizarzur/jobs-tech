@@ -426,3 +426,48 @@ compita; `--giro` igual llega al anillo por herencia.
 | 550 | 238,0° | 0,847 | `none` |
 | 700 | 302,9° | 0,285 | `none` |
 | 850 | 360,0° | 0,000 | `none` |
+
+
+---
+
+## D-015 — El anillo que gira necesita ser su propio asset
+**Fecha:** 2026-09-13 · **Estado:** aplicada · **corrige a D-014**
+
+**Síntoma.** Al girar, el anillo arrastraba pedazos del lettering hacia adentro: se
+veía un borrón de color sobre la "o" y alcanzaba parte de la "J".
+
+**Causa medida.** La capa que giraba era una copia del logotipo recortada con
+`clip-path: circle()`. Se midió sobre el PNG:
+
+| | distancia al centro del anillo |
+|---|---|
+| Radio exterior del anillo | **79,6 px** |
+| Trazo más cercano de la "J" | **74,0 px** |
+
+Es decir que **se solapan radialmente**: no existe ningún círculo que contenga el
+anillo entero y excluya la letra. El recorte circular era necesariamente demasiado
+grande o demasiado chico, y al rotar la capa los trazos vecinos entraban al recorte.
+
+La suposición de D-014 —"un anillo es simétrico, así que se mapea sobre sí mismo"— era
+correcta para el anillo, pero ignoraba que el recorte también dejaba pasar lo que había
+alrededor.
+
+**Corrección.** `scripts/extraer-anillo.mjs` genera dos archivos con alfas
+complementarios, aislando el anillo por saturación —es lo único cromático del
+logotipo—:
+
+| Archivo | Contenido | Peso |
+|---|---|---|
+| `anillo.webp` | Solo el anillo, 133×133, centrado | 4 KB |
+| `logo-base.webp` | El logotipo con el hueco del anillo | 11 KB |
+
+Superpuestos reconstruyen el original exacto, así que no hay dos anillos dibujados uno
+sobre otro ni costura en el borde. Y como el asset que gira **no contiene letras**,
+arrastrarlas es imposible por construcción.
+
+La colocación sale medida del propio script, en porcentaje del logotipo, para que
+acompañe cualquier tamaño: `left 20,415 %`, `top 24,419 %`, `width 21,212 %`.
+
+**Lección.** Recortar una región de una imagen compuesta es frágil cuando los
+elementos vecinos están a menor distancia que el propio elemento. Separar el elemento
+a su propio asset elimina la clase entera de problemas.
