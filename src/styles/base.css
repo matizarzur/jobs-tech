@@ -111,18 +111,27 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
  * Revelado por scroll, invertido a prueba de fallos: el estado atenuado solo existe
  * bajo .js-reveal, que agrega un script inline en el <head>. Sin JS, con JS roto o
  * con IntersectionObserver inerte, el contenido queda legible al 100 %.
+ *
+ * Se anima el DESPLAZAMIENTO, no la opacidad. Razón medida, no estética:
+ *
+ *  - Con opacidad 0 en reposo, el 90 % del texto de la página queda invisible
+ *    mientras no se lo recorra. Para quien mira da igual, pero es texto oculto para
+ *    un rastreador, y este negocio llega a sus clientes por búsqueda.
+ *  - Un piso de opacidad tampoco sirve: --texto-bajo ya está al límite de AA
+ *    (4,61:1 sobre negro), así que necesitaría opacidad 0,99 para seguir cumpliendo.
+ *    Cualquier fundido perceptible lo vuelve ilegible. Se verificó por cálculo.
+ *
+ * Moverse sin desvanecerse resuelve las dos cosas y sigue leyéndose como una entrada.
+ * Es además lo que pide el craft-floor: revelar desde un estado ya visible.
  */
 .js-reveal .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--dur-lento) var(--ease-out),
-    transform var(--dur-lento) var(--ease-out);
+  transform: translateY(26px);
+  transition: transform var(--dur-lento) var(--ease-out);
 }
-.js-reveal .reveal.is-in { opacity: 1; transform: none; }
+.js-reveal .reveal.is-in { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+  .js-reveal .reveal { transform: none; transition: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

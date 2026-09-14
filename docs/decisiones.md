@@ -270,3 +270,52 @@ con la misma composición del hero (logotipo centrado sobre negro, 1200×630, 39
 **Nota de configuración.** `astro.config.mjs` ahora toma la URL del sitio de
 `SITE_URL`, para que el canonical y las URLs de Open Graph apunten al dominio real del
 despliegue sin tocar código.
+
+---
+
+## D-012 — Revelado recurrente, y por desplazamiento en vez de opacidad
+**Fecha:** 2026-09-13 · **Estado:** aplicada
+
+**Pedido.** Que la animación de entrada del texto funcione en cualquier momento de la
+visita, no solo en la primera bajada.
+
+**Diagnóstico.** El revelado era de una sola vez: `io.unobserve()` al revelar. Después
+de la primera pasada, nada volvía a animarse.
+
+**Decisión 1 — dos observadores, no uno.**
+- *Entrada*: `rootMargin` negativo abajo, para revelar cuando el elemento entró de
+  verdad y no apenas asoma.
+- *Salida*: `rootMargin` en cero, para reiniciar solo cuando quedó completamente fuera
+  de pantalla.
+
+Con un único observador de margen negativo, el ratio se calcula contra la caja
+recortada: un elemento dentro de esa franja inferior daba ratio 0 —"fuera"— estando
+todavía a la vista, y se reiniciaba delante del visitante. **Medido: 17 reinicios
+visibles en un recorrido completo. Con dos observadores, 0.** Que el reinicio sea
+invisible no es un detalle: texto que se apaga a la vista se lee como un error.
+
+**Decisión 2 — se anima el desplazamiento, no la opacidad.**
+
+Al hacer recurrente el revelado, el detector marcó `content-hidden-at-rest`: el **90 %
+del texto** quedaba en opacidad 0 mientras no se lo recorriera. Para quien mira da
+igual; es texto oculto para un rastreador, y este negocio llega a sus clientes por
+búsqueda.
+
+Se verificó que **esto no era una regresión**: se midió la versión anterior y la nueva
+sin scroll, y ambas dan 90 % oculto y 4/32 revelados. La condición existía desde antes;
+hacer recurrente el efecto solo la volvió visible para el detector.
+
+Un piso de opacidad tampoco servía. Por cálculo: `--texto-bajo` (#6b7787) ya está al
+límite de AA con 4,61:1 sobre negro, así que **necesitaría opacidad 0,99** para seguir
+cumpliendo. Cualquier fundido perceptible lo vuelve ilegible. Con piso 0,42 el detector
+devolvió 12 avisos de bajo contraste.
+
+**Resolución:** el texto se mueve pero no se desvanece. Cero texto oculto, cero pérdida
+de contraste, y sigue leyéndose como una entrada. Es además lo que pide el
+`craft-floor`: revelar desde un estado ya visible.
+
+Las estrellas conservan el fundido: son iconografía decorativa, no texto, así que no
+arrastran el problema de legibilidad.
+
+**Verificado:** detector limpio en 4 viewports, 0 % de texto oculto, rearme en ambos
+sentidos y 0 reinicios visibles en un recorrido completo.
