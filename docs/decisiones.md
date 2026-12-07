@@ -596,3 +596,28 @@ conversión no recupera transparencia ni detalle —son los mismos píxeles ya a
 verificado: mismo tamaño, sin canal alfa y con el recorte dando idéntica cobertura—,
 pero se adoptan como fuente por ser el material que el cliente entregó último y no
 agregar una segunda generación de compresión con pérdida.
+
+---
+
+## D-018 — Los bodegones pasan a versiones sobre fondo oscuro, sin recorte
+**Fecha:** 2026-12-07 · **Estado:** aplicada · **reemplaza el recorte de D-017**
+
+**Problema.** El recorte automático de accesorios no tenía arreglo de fondo: la foto
+tiene un piso blanco brillante con reflejos y varios objetos blancos apoyados sobre
+blanco. Sin contorno que separe objeto de fondo, el relleno vaciaba el frente del
+adaptador Lightning, serruchaba la base de las cajas y dejaba halos en los AirPods.
+Los huecos encerrados (vidrio del protector, ventanas de las fundas) se podían resolver
+con semillas, pero el piso no.
+
+**Decisión.** El cliente entregó versiones propias de los dos bodegones sobre fondo
+casi negro (`img-prod-corrjida.jpeg`, `img-acc-correjida.jpeg`, fondo `#0d0d0f`). Ya no
+se recortan: `scripts/preparar-bodegones.mjs` quita el margen vacío, agrega margen del
+color del fondo donde el producto llega al marco y **funde los cuatro bordes a
+transparente**. Sin ese fundido, en hover la tarjeta pasa a `#141417` y la foto se
+leería como un rectángulo más oscuro.
+
+`recortar-fondo.mjs` queda en el repo pero ya no participa del catálogo.
+
+**Pendiente.** La foto de equipos es generada: los rótulos de las apps del iPad y la
+esfera del reloj tienen texto deformado ("Aop Btore", "Badio"). A tamaño de tarjeta casi
+no se percibe; conviene que el cliente lo sepa.

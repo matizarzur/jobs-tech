@@ -8,8 +8,9 @@ import { negocio } from '../data/negocio';
  * para reemplazar al catálogo de productos individuales. El corte es el suyo —
  * equipos por un lado, accesorios por el otro— y la landing lo respeta.
  *
- * Las imágenes vienen con fondo blanco y se recortan con scripts/recortar-fondo.mjs
- * para que respiren sobre negro.
+ * El 2026-12-07 el cliente los reemplazó por versiones propias sobre fondo oscuro.
+ * scripts/preparar-bodegones.mjs quita el margen vacío y funde el borde a
+ * transparente, para que la foto no deje marco sobre la tarjeta ni en hover.
  *
  * Sin precios: no hay ninguno público (restricción §7 del brief). Cada bloque deriva
  * a WhatsApp para consultar disponibilidad.
@@ -19,15 +20,15 @@ const bloques = [
     nombre: 'Equipos',
     detalle: 'Mac, iPad, iPhone, Watch y AirPods.',
     img: '/img/recortadas/equipos.webp',
-    ancho: 980,
-    alto: 386,
+    ancho: 1400,
+    alto: 687,
   },
   {
     nombre: 'Accesorios',
     detalle: 'Fundas, cables, cargadores y protectores.',
     img: '/img/recortadas/accesorios.webp',
-    ancho: 890,
-    alto: 674,
+    ancho: 1400,
+    alto: 1120,
   },
 ];
 
@@ -144,8 +145,8 @@ const consulta = (nombre: string) =>
   }
 
   /*
-   * Los dos bodegones tienen proporciones muy distintas (2,54 el de equipos contra
-   * 1,32 el de accesorios), así que acá NO va una caja de proporción fija como en el
+   * Los dos bodegones tienen proporciones muy distintas (2,04 el de equipos contra
+   * 1,25 el de accesorios), así que acá NO va una caja de proporción fija como en el
    * catálogo anterior: encajonar los dos en la misma relación dejaba al panorámico
    * flotando en medio de una caja casi vacía.
    *

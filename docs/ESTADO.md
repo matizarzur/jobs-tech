@@ -34,6 +34,9 @@ aprobación final del cliente (Nivel 3, brief §6.1).
   Assets: `scripts/recortar-fondo.mjs` (reescrito con barrera de gradiente) y
   `scripts/preparar-sello.mjs` (nuevo, parte el sello en seis archivos).
   Componente nuevo: `SelloGoogle.astro`.
+- **2026-12-07 — bodegones sobre fondo oscuro.** Ver `decisiones.md` D-018. El
+  cliente reemplazó los dos bodegones por versiones sobre fondo casi negro; ya no se
+  recortan, solo se funde el borde (`scripts/preparar-bodegones.mjs`).
 - **2026-12-07 — documentación al día.** Se quitaron las referencias a WebGPU: el
   shader del hero (`CampoPlaca`, `webgpu-board.ts`) salió con el rediseño del 13/09
   (commit `c94eea9`) y el único efecto actual es el anillo que gira con el scroll
@@ -58,6 +61,9 @@ aprobación final del cliente (Nivel 3, brief §6.1).
 7. **Qué equipos se comercializan.** El bodegón de equipos muestra iPad y Watch, y el
    texto del bloque los enumera. Solo está verificada la venta de MacBook
    (`investigacion/1.5`). Confirmar la lista o recortarla.
+8. **Texto deformado en la foto de equipos.** Es una imagen generada y los rótulos del
+   iPad y la esfera del reloj tienen texto ilegible. Casi no se nota a tamaño de
+   tarjeta; decidir si se acepta o se pide otra versión.
 
 ## Punto de aprobación
 
