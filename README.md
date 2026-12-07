@@ -35,7 +35,7 @@ Queda en `http://localhost:4321`.
 
 ## Publicación
 
-En línea: **https://jobstech.jobstech-landing.workers.dev**
+En línea: **https://jobstech.matias-zarzur.workers.dev**
 
 ```bash
 npm run deploy
