@@ -10,7 +10,7 @@ Sitio de **JOBS TECH**, servicio técnico Apple especializado en Mendoza, Argent
 | Estilos | **CSS con custom properties** | Sin Tailwind: los tokens salen de valores medidos y exactos (ver `docs/design-system.md`), y una utilidad genérica solo agregaría peso. |
 | Tipografía | **Schibsted Grotesk** variable, self-hosteada | 67 kB para todo el rango 400–900. Sin llamadas a Google Fonts. |
 | Animación | **CSS + IntersectionObserver** | Sin GSAP ni Framer Motion: nada de lo que hace la página las necesita. |
-| Efecto del hero | **WebGPU** con degradación en 3 niveles | Ver `docs/investigacion/1.3-animaciones-webgpu.md`. |
+| Efecto del hero | **Anillo del logo que gira con el scroll** | Capa propia recortada sobre la "o"; JS mínimo, sin canvas. Ver `docs/decisiones.md` D-014 y D-015. |
 
 **Dependencias de producción: una** (`astro`). El brief pedía evitar librerías
 innecesarias y se tomó literal.
@@ -58,24 +58,38 @@ SITE_URL=https://jobstech.com.ar npm run deploy
 
 ```
 src/
-  components/     Una sección de la landing por componente
-    Icono.astro     Sistema de iconografía (SVG autorado, trazo 1.5)
-    iconos.ts       Trazos de los iconos
-    CampoPlaca.astro  Capa visual del hero: SVG estático + canvas WebGPU
+  components/       Una sección de la landing por componente
+    Nav.astro         Barra superior sticky
+    Intro.astro       Hero: logo animado, titular, CTA y prueba social
+    LogoAnimado.astro Logo en capas con el anillo de la "o" aparte
+    ServicioTecnico.astro  Servicios, con énfasis en Mac y foto de placa
+    Productos.astro   Catálogo en dos bodegones (equipos y accesorios)
+    Opiniones.astro   Sello de Google + reseñas reales
+    SelloGoogle.astro Sello de reputación; solo anima el renglón de estrellas
+    Estrellas.astro   Calificación animada
+    Ubicacion.astro   Mapa embebido, dirección y horarios
+    Footer.astro
+    Icono.astro       Sistema de iconografía (SVG autorado, trazo 1.5)
+    iconos.ts         Trazos de los iconos
   data/
-    negocio.ts      Fuente única de verdad. Solo datos verificados.
+    negocio.ts        Fuente única de verdad. Solo datos verificados.
+    sello-estrellas.json  Posiciones de las estrellas del sello (generado)
   layouts/
-    Base.astro      Shell HTML: SEO, Open Graph, JSON-LD de LocalBusiness
+    Base.astro        Shell HTML: SEO, Open Graph, JSON-LD de LocalBusiness
   pages/
-    index.astro     Ensamblado de las 9 secciones
+    index.astro       Ensamblado de las 5 secciones + nav y footer
   scripts/
-    reveal.ts       Revelado por scroll, con red de seguridad
-    webgpu-board.ts Shader WGSL del campo de placa
-    board-svg.ts    Generador determinístico del campo estático
+    reveal.ts         Revelado recurrente por scroll, con red de seguridad
+    anillo.ts         Giro del anillo atado al scroll
   styles/
-    tokens.css      Tokens del sistema de diseño
-    base.css        Reset, fuentes, superficies del navegador
-public/fonts/       Schibsted Grotesk (woff2, 2 subsets)
+    tokens.css        Tokens del sistema de diseño
+    base.css          Reset, fuentes, superficies del navegador
+public/
+  fonts/            Schibsted Grotesk (woff2, 2 subsets)
+  img/              Logo en capas, anillo, placa, bodegones, sello y og.jpg (WebP)
+scripts/            Preparación de assets (Node): recortar-fondo, preparar-sello,
+                    extraer-anillo, preparar-logos; captura.mjs y servir.mjs
+assets/originales/  Originales del cliente; no se publican (D-010)
 docs/               Investigación, sistema de diseño, decisiones, iteraciones
 ```
 
@@ -83,24 +97,25 @@ docs/               Investigación, sistema de diseño, decisiones, iteraciones
 
 | Recurso | Tamaño |
 |---|---|
-| `index.html` | 52 kB |
-| CSS | 20 kB |
-| JS principal | 4 kB (1,2 kB gzip) |
-| JS de WebGPU | 8 kB (2,58 kB gzip) — **carga diferida, solo si hay soporte** |
-| Fuentes | 68 kB (2 subsets) |
-| **Total** | **168 kB** |
+| `index.html` (con JS inline, ~2,5 kB) | 24 kB |
+| CSS | 21 kB |
+| Fuentes | 76 kB (2 subsets) |
+| Imágenes | 375 kB (la foto de placa es 156 kB) |
+| **Total** | **~470 kB** |
 
 ## Decisiones que conviene conocer antes de tocar el código
 
-- **El acento es cobre, no azul.** Remite a las trazas y la soldadura de placas, que es
-  el diferenciador real del negocio. Clonar el azul de Apple habría hecho de esto una
-  imitación. Hay **dos tokens** de acento, uno por superficie: no cruzarlos, cada uno
-  falla el contraste AA sobre la superficie contraria.
-- **No hay una sola fotografía.** El campo de placa del hero se genera por código
-  (WebGPU y, como respaldo, un SVG determinístico). Faltan los assets del cliente.
+- **La paleta sale del logo.** Negro puro dominante, lettering plateado frío y el
+  anillo espectral de la "o". El acento operativo es el **ámbar `#fed86f`** del anillo
+  y es el único: no agregar un segundo color de acento (ver `docs/design-system.md`).
+- **Superficie única.** Toda la página es negra, sin alternar secciones claras y oscuras
+  (D-007).
 - **El contenido no se inventa.** Todo dato del negocio sale de `src/data/negocio.ts` y
   está verificado en `docs/investigacion/1.5-contenido-cliente.md`. No agregar campos
   sin respaldo.
+- **Los originales no se publican.** Viven en `assets/originales/` y los scripts de
+  `scripts/` generan los WebP de `public/img/`. Para cambiar una imagen, regenerarla
+  con su script, no editar el WebP a mano.
 - **El revelado por scroll es a prueba de fallos:** el estado atenuado solo se aplica si
   el JS lo habilita, y hay un temporizador que lo desarma si algo no funciona.
 

@@ -8,7 +8,7 @@ export default defineConfig({
    */
   site: process.env.SITE_URL || 'https://jobstech.com.ar',
   // Sin integraciones: la landing no necesita framework de UI en el cliente.
-  // El unico JS que se envia son dos modulos propios (revelado por scroll y WebGPU).
+  // El unico JS que se envia son dos modulos propios (revelado por scroll y giro del anillo).
   build: { inlineStylesheets: 'auto' },
   compressHTML: true,
 
