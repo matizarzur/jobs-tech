@@ -1,0 +1,98 @@
+---
+import cajas from '../data/sello-estrellas.json';
+
+/**
+ * Sello de reputación de Google.
+ *
+ * Es el asset que entregó el cliente el 2026-09-19 y reemplaza a las estrellas
+ * dibujadas en "Lo que dicen los clientes".
+ *
+ * La placa está QUIETA y solo se animan sus cinco estrellas, con el mismo despliegue
+ * escalonado que las estrellas del hero. Animar la tarjeta entera —rotándola y
+ * escalándola— se probó y se descartó: a ese tamaño el gesto se lee como un juguete,
+ * no como un dato de reputación.
+ *
+ * Por eso el sello viene partido en seis archivos desde scripts/preparar-sello.mjs:
+ * la placa sin estrellas y cada estrella por separado, con su caja en porcentaje en
+ * `sello-estrellas.json`. Las estrellas se superponen exactamente donde estaban.
+ */
+interface Props {
+  /** Etiqueta accesible. Describe lo que el sello afirma, no su diseño. */
+  etiqueta: string;
+  class?: string;
+}
+const { etiqueta, class: clase = '' } = Astro.props;
+---
+
+<div class={`sello ${clase}`} role="img" aria-label={etiqueta} data-sello>
+  <img
+    class="placa"
+    src="/img/sello-google.webp"
+    alt=""
+    width="875"
+    height="490"
+    loading="lazy"
+    decoding="async"
+  />
+  {cajas.map((caja, i) => (
+    <img
+      class="estrella"
+      src={`/img/sello-estrella-${i + 1}.webp`}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      style={`--i:${i}; left:${caja.izquierda}%; top:${caja.arriba}%; width:${caja.ancho}%`}
+    />
+  ))}
+</div>
+
+<style>
+  .sello {
+    position: relative;
+    width: clamp(200px, 48vw, 280px);
+  }
+
+  .placa {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .estrella {
+    position: absolute;
+    height: auto;
+    /*
+     * Estado de partida: visible y en su sitio. Es lo que se ve si el JS no corre.
+     */
+    transform: none;
+    opacity: 1;
+  }
+
+  /*
+   * `:global(.js-reveal)` es obligatorio: la clase vive en <html>, fuera del
+   * componente. Sin :global, Astro scopea también esa parte del selector y la regla
+   * no coincide nunca.
+   */
+  /*
+   * Solo transform, sin fundido. Las estrellas del hero arrancan además en
+   * `opacity: 0`, pero ahí son SVG dibujado; acá son archivos, y un raster que empieza
+   * invisible es exactamente lo que el detector marca como `buried-raster` —y lo que
+   * el sistema prohíbe: revelar desde un estado ya visible, nunca desde cero. Girando
+   * y creciendo desde 0.35 el despliegue se lee igual, y cada estrella está presente
+   * desde el primer cuadro.
+   */
+  :global(.js-reveal) .estrella {
+    transform: rotate(-120deg) scale(0.35);
+    transition: transform 620ms cubic-bezier(0.34, 1.8, 0.64, 1);
+    /* Cada estrella entra escalonada: el despliegue se lee de izquierda a derecha. */
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  :global(.js-reveal) [data-sello].is-in .estrella {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js-reveal) .estrella { transform: none; transition: none; }
+  }
+</style>

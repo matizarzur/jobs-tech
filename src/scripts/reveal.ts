@@ -29,7 +29,7 @@
  *    abandona el modo animado y se muestra todo.
  */
 const FAILSAFE_MS = 1200;
-const SELECTOR = '.reveal, [data-estrellas]';
+const SELECTOR = '.reveal, [data-estrellas], [data-sello]';
 
 /** Fracción visible necesaria para revelar un elemento normal. */
 const UMBRAL = 0.15;

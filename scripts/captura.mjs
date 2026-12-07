@@ -87,6 +87,11 @@ if (!demora) await enviar('Runtime.evaluate', {
     }
     window.scrollTo(0, 0);
     await new Promise(r => setTimeout(r, 2500));
+    // El mapa es un iframe externo y tarda: se le da margen antes de capturar.
+    document.querySelector('#ubicacion')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await new Promise(r => setTimeout(r, 5000));
+    window.scrollTo(0, 0);
+    await new Promise(r => setTimeout(r, 600));
   })()`,
   awaitPromise: true,
 });

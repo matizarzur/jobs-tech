@@ -4,30 +4,40 @@ import { negocio } from '../data/negocio';
 /*
  * Catálogo mostrado en la landing.
  *
- * Las imágenes son las que cargó el cliente, con el fondo blanco recortado por
- * scripts/recortar-fondo.mjs para que respiren sobre negro.
+ * Son DOS bodegones, no ocho fotos sueltas: el cliente los entregó el 2026-09-19
+ * para reemplazar al catálogo de productos individuales. El corte es el suyo —
+ * equipos por un lado, accesorios por el otro— y la landing lo respeta.
  *
- * Sin precios: no hay ninguno público (restricción §7 del brief). Cada producto
- * deriva a WhatsApp para consultar disponibilidad.
+ * Las imágenes vienen con fondo blanco y se recortan con scripts/recortar-fondo.mjs
+ * para que respiren sobre negro.
+ *
+ * Sin precios: no hay ninguno público (restricción §7 del brief). Cada bloque deriva
+ * a WhatsApp para consultar disponibilidad.
  */
-const productos = [
-  { nombre: 'MacBook Pro',   familia: 'Mac',        img: '/img/recortadas/macbookpro.webp' },
-  { nombre: 'MacBook Air',   familia: 'Mac',        img: '/img/recortadas/macbookair.webp' },
-  { nombre: 'MacBook Air M4', familia: 'Mac',       img: '/img/recortadas/macbookneo.webp' },
-  { nombre: 'iPhone 17',     familia: 'iPhone',     img: '/img/recortadas/iphone-17.webp' },
-  { nombre: 'iPhone 16',     familia: 'iPhone',     img: '/img/recortadas/iphone-16.webp' },
-  { nombre: 'Apple Watch Ultra', familia: 'Watch',  img: '/img/recortadas/watch-ultra.webp' },
-  { nombre: 'AirPods Pro',   familia: 'Audio',      img: '/img/recortadas/airpods.webp' },
-  { nombre: 'Accesorios',    familia: 'iPhone',     img: '/img/recortadas/iphone-accessories.webp' },
+const bloques = [
+  {
+    nombre: 'Equipos',
+    detalle: 'Mac, iPad, iPhone, Watch y AirPods.',
+    img: '/img/recortadas/equipos.webp',
+    ancho: 980,
+    alto: 386,
+  },
+  {
+    nombre: 'Accesorios',
+    detalle: 'Fundas, cables, cargadores y protectores.',
+    img: '/img/recortadas/accesorios.webp',
+    ancho: 890,
+    alto: 674,
+  },
 ];
 
 const consulta = (nombre: string) =>
-  `${negocio.contacto.whatsapp}?text=${encodeURIComponent(`Hola! Quería consultar por ${nombre}.`)}`;
+  `${negocio.contacto.whatsapp}?text=${encodeURIComponent(`Hola! Quería consultar por ${nombre.toLowerCase()}.`)}`;
 ---
 
 <section class="productos section" id="productos">
   <!--
-    Velo de vidrio mate. Se activa cuando un producto toma foco o hover: difumina
+    Velo de vidrio mate. Se activa cuando un bloque toma foco o hover: difumina
     todo lo que quedó debajo, y solo la tarjeta enfocada se eleva por encima.
   -->
   <div class="velo" aria-hidden="true"></div>
@@ -52,16 +62,23 @@ const consulta = (nombre: string) =>
     </div>
 
     <ul class="grilla">
-      {productos.map((p) => (
+      {bloques.map((b) => (
         <li class="producto reveal">
-          <a href={consulta(p.nombre)} target="_blank" rel="noopener">
+          <a href={consulta(b.nombre)} target="_blank" rel="noopener">
             <span class="imagen">
-              <img src={p.img} alt={p.nombre} loading="lazy" decoding="async" />
+              <img
+                src={b.img}
+                alt={`${b.nombre}: ${b.detalle}`}
+                width={b.ancho}
+                height={b.alto}
+                loading="lazy"
+                decoding="async"
+              />
             </span>
             <span class="pie">
-              <span class="familia">{p.familia}</span>
-              <span class="nombre">{p.nombre}</span>
-              <span class="accion">Consultar</span>
+              <span class="nombre">{b.nombre}</span>
+              <span class="detalle">{b.detalle}</span>
+              <span class="accion">Consultar disponibilidad</span>
             </span>
           </a>
         </li>
@@ -73,6 +90,11 @@ const consulta = (nombre: string) =>
 <style>
   .productos { position: relative; }
 
+  /*
+   * Encabezado alineado a la izquierda, igual que en servicio técnico y ubicación:
+   * los titulares de sección arrancan todos en el mismo eje. Lo que se centra es la
+   * grilla, que son dos piezas cerradas y no una lista que vaya a crecer.
+   */
   .encabezado { max-width: 40ch; }
 
   .marca-shop {
@@ -100,8 +122,7 @@ const consulta = (nombre: string) =>
 
   .grilla {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm);
+    gap: var(--space-md);
     margin-top: var(--space-2xl);
   }
 
@@ -111,7 +132,7 @@ const consulta = (nombre: string) =>
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: var(--space-lg) var(--space-md) var(--space-md);
+    padding: var(--space-xl) var(--space-lg) var(--space-lg);
     background: var(--superficie-2);
     border: 1px solid var(--borde-sutil);
     border-radius: var(--radius-lg);
@@ -123,57 +144,53 @@ const consulta = (nombre: string) =>
   }
 
   /*
-   * Caja de proporción fija para todos los productos.
+   * Los dos bodegones tienen proporciones muy distintas (2,54 el de equipos contra
+   * 1,32 el de accesorios), así que acá NO va una caja de proporción fija como en el
+   * catálogo anterior: encajonar los dos en la misma relación dejaba al panorámico
+   * flotando en medio de una caja casi vacía.
    *
-   * Antes la imagen se acotaba con `max-height: 88%`, que no resuelve contra una
-   * altura derivada de `aspect-ratio`: el porcentaje quedaba indefinido y las fotos
-   * verticales crecían a su tamaño natural reventando la caja. Medido en mobile: la
-   * caja daba 133x106 en las MacBook y 133x215 en el iPhone 17, y las tarjetas
-   * saltaban de 243 px a 351 px.
-   *
-   * Con medidas explícitas más `object-fit: contain`, la imagen siempre se ajusta
-   * dentro de la caja conservando su proporción, y todas las tarjetas miden igual.
+   * En su lugar cada foto conserva su proporción natural y el espacio sobrante lo
+   * absorbe la tarjeta: `flex: 1` toma el alto que sobra cuando la fila se estira a
+   * la altura de la tarjeta más alta, y la foto se centra ahí adentro.
+   * `min-height: 0` es necesario para que un ítem flex pueda encogerse por debajo de
+   * su contenido; sin eso la foto alta desborda la tarjeta.
    */
   .imagen {
-    position: relative;
-    display: block;
-    aspect-ratio: 5 / 4;
-    margin-bottom: var(--space-md);
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: var(--space-lg);
   }
-  /*
-   * La imagen va en posición absoluta y no en flujo. Es la única forma de que su
-   * alto quede acotado: un porcentaje sobre un contenedor cuya altura sale de
-   * `aspect-ratio` no resuelve, y la foto crecía a su tamaño natural. En absoluto,
-   * el porcentaje se resuelve contra el bloque contenedor, que sí es definido.
-   * El padding entra en el cálculo por `box-sizing: border-box`, y `object-fit`
-   * encuadra dentro de la caja de contenido.
-   */
   .imagen img {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
-    padding: var(--space-xs);
+    height: auto;
+    max-height: 100%;
     object-fit: contain;
     transition: transform var(--dur-lento) var(--ease-out);
   }
 
-  .pie { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
-  .familia {
-    font-size: var(--type-fine);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--texto-bajo);
+  .pie {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-top: auto;
+    text-align: center;
   }
-  /* Reserva dos líneas: así un nombre que envuelve no desalinea el resto de la fila. */
+
   .nombre {
+    font-size: var(--type-h3);
     font-weight: 600;
     color: var(--texto);
-    line-height: 1.25;
-    min-height: 2.5em;
+    line-height: 1.2;
+  }
+  .detalle {
+    margin-top: var(--space-2xs);
+    color: var(--texto-medio);
   }
   .accion {
-    margin-top: var(--space-xs);
+    margin-top: var(--space-sm);
     font-size: var(--type-caption);
     color: var(--texto-medio);
     transition: color var(--dur-base) var(--ease-out);
@@ -196,7 +213,7 @@ const consulta = (nombre: string) =>
       border-color: var(--borde-fuerte);
       transform: translateY(-4px);
     }
-    .producto:hover .imagen img { transform: scale(1.06); }
+    .producto:hover .imagen img { transform: scale(1.04); }
     .producto:hover .accion { color: var(--acento); }
     .productos:has(.producto:hover) .velo { opacity: 1; }
   }
@@ -207,9 +224,7 @@ const consulta = (nombre: string) =>
   }
 
   @media (min-width: 735px) {
-    .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
-  }
-  @media (min-width: 1069px) {
-    .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+    .producto a { padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
   }
 </style>

@@ -532,3 +532,67 @@ anti-patrones: limpios en los cinco viewports probados.
 **Nota de método:** el bug de las fotos no aparece si se mira la página sin desplazar,
 porque son `loading="lazy"` y las cajas todavía están vacías. Hay que recorrer la
 página antes de medir.
+
+---
+
+## D-017 — El catálogo pasa a dos bodegones centrados, y el sello reemplaza a las estrellas
+**Fecha:** 2026-09-19 · **Estado:** aplicada
+
+**Contexto.** El cliente entregó tres imágenes: dos bodegones (equipos y accesorios)
+para reemplazar al catálogo de ocho productos sueltos, y el sello de reputación de
+Google para "Lo que dicen los clientes". Pidió además que la sección de productos
+quedara centrada y que la de opiniones se reordenara.
+
+**Decisión.**
+
+1. **Un solo eje para todos los titulares de sección: el izquierdo.** Se probó centrar
+   productos y opiniones y se descartó: con servicio técnico y ubicación alineados a la
+   izquierda, dos secciones centradas se leen como un error de maquetado, no como
+   jerarquía. El hero es la única excepción, y lo es por patrón. Las dos tiles de
+   producto ocupan el ancho del contenedor, así que sus bordes coinciden con los del
+   titular; lo que se centra es el contenido DENTRO de cada tile.
+
+2. **Sin caja de proporción fija.** Los dos bodegones tienen relaciones muy distintas
+   (2,54 contra 1,32). Encajonarlos en la misma dejaba al panorámico flotando en una
+   caja casi vacía; cada foto conserva su proporción y el sobrante lo absorbe la
+   tarjeta.
+
+3. **Opiniones: titular, sello, reseñas.** Se quitó el párrafo que iba entre el
+   titular y el sello: decía en texto lo mismo que el sello muestra. Hay más aire
+   entre el sello y las reseñas que entre el titular y el sello, para que titular y
+   sello se lean como una sola unidad. Es el patrón de
+   prueba social que usan Apple y la mayoría de las landings medidas: un dato de
+   reputación agregado, visualmente compacto, sostenido por testimonios con nombre y
+   apellido debajo.
+
+4. **Se anima el sello, pero no entero: solo sus cinco estrellas.** Rotar y escalar la
+   tarjeta completa se probó y se descartó — a ese tamaño el gesto se lee como un
+   juguete. Para poder animar solo las estrellas, el asset se parte en seis archivos
+   (la placa sin estrellas y cada estrella por separado, con su caja en porcentaje);
+   las estrellas se superponen exactamente donde estaban.
+
+5. **Las estrellas del sello no usan fundido, solo transform.** Las del hero sí
+   arrancan en `opacity: 0`, pero ahí son SVG dibujado. Acá son archivos, y un raster
+   que empieza invisible es lo que el detector marca como `buried-raster` y lo que el
+   sistema prohíbe: revelar desde un estado ya visible, nunca desde cero.
+
+**Costo asumido.** El párrafo que se quitó era el único texto en español que enunciaba
+la calificación; el sello lo dice en inglés y con el número de reseñas del asset (308),
+no con el verificado (307). Queda cubierto por la etiqueta accesible del sello, que sí
+usa el dato real, y por el pendiente 7 de `ESTADO.md`.
+
+6. **El recorte de accesorios pasa a tener parámetros por zona.** Un solo juego de
+   umbrales no alcanzaba para esa foto: la caja del cable es un blíster de frente
+   transparente que el relleno vaciaba —sobre negro quedaba un marco hueco con el
+   texto flotando— mientras que la franja del piso necesitaba lo contrario, una
+   barrera más agresiva para despegar las sombras de contacto. Ahora la barrera se
+   declara por zona (2 en la caja, 9 en el piso, 7 general) y hay una zona de borrado
+   directo bajo el iPhone, donde el reflejo es gris oscuro y para el algoritmo ni
+   siquiera cuenta como fondo. El recorte por `extract` de la caja del contenido, en
+   vez de `trim()`, es lo que hace que esas coordenadas sean medibles sobre la salida.
+
+**Nota sobre los PNG.** El cliente reenvió las tres imágenes convertidas a PNG. La
+conversión no recupera transparencia ni detalle —son los mismos píxeles ya aplanados,
+verificado: mismo tamaño, sin canal alfa y con el recorte dando idéntica cobertura—,
+pero se adoptan como fuente por ser el material que el cliente entregó último y no
+agregar una segunda generación de compresión con pérdida.

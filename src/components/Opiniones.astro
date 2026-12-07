@@ -1,25 +1,22 @@
 ---
 import { negocio } from '../data/negocio';
-import Estrellas from './Estrellas.astro';
+import SelloGoogle from './SelloGoogle.astro';
 
 const { resenas, reputacion } = negocio;
 ---
 
 <section class="opiniones section" id="opiniones">
   <div class="container">
+    <!--
+      Orden: titular, sello, reseñas. El párrafo que iba entre el titular y el sello
+      decía en texto lo mismo que el sello muestra —la calificación y el volumen de
+      opiniones— y se sacó por duplicado.
+    -->
     <div class="encabezado">
-      <Estrellas
-        tamano={28}
-        etiqueta={`${reputacion.puntaje} de 5 estrellas en Google`}
-        class="reveal"
-      />
       <h2 class="reveal">Lo que dicen los clientes.</h2>
-      <p class="bajada reveal">
-        <strong>{reputacion.clientesTexto}</strong> y una calificación de
-        {reputacion.puntaje.toLocaleString('es-AR', { minimumFractionDigits: 1 })} en
-        {reputacion.fuente}. Estas reseñas están publicadas en nuestra ficha, con
-        nombre y apellido.
-      </p>
+      <SelloGoogle
+        etiqueta={`Calificación ${reputacion.puntaje.toLocaleString('es-AR', { minimumFractionDigits: 1 })} de 5 en ${reputacion.fuente}, sobre ${reputacion.total} opiniones publicadas`}
+      />
     </div>
 
     <ul class="lista">
@@ -37,20 +34,24 @@ const { resenas, reputacion } = negocio;
 </section>
 
 <style>
+  /*
+   * Titular y sello alineados a la izquierda, en el mismo eje que el resto de los
+   * titulares de la página. El sello cuelga del titular y las reseñas cuelgan de los
+   * dos: el aire hasta las reseñas es mayor que el que separa titular y sello, para
+   * que esos dos se lean como una sola unidad.
+   */
   .encabezado {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-md);
+    gap: var(--space-xl);
     max-width: 46ch;
   }
-  .bajada { color: var(--texto-medio); font-size: var(--type-lead); }
-  .bajada strong { color: var(--texto); font-weight: 600; }
 
   .lista {
     display: grid;
     gap: var(--space-lg);
-    margin-top: var(--space-2xl);
+    margin-top: var(--space-3xl);
   }
 
   /* Columnas de texto separadas por hairline: sin tarjetas ni sombras. */
